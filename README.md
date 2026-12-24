@@ -1,0 +1,73 @@
+# Imagem & Ação+
+
+Jogo de festa em português para passar o celular de mão em mão. Uma pessoa da equipe desenha ou faz mímica, a equipe adivinha antes do tempo acabar.
+
+Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica salvo só no aparelho.
+
+**Jogar no navegador:** `https://SEU-USUARIO.github.io/NOME-DO-REPO/` (depois de ativar o GitHub Pages)
+**Baixar o APK (Android):** aba [Releases](../../releases)
+
+## O que tem
+
+| Recurso | Detalhe |
+|---|---|
+| Equipes | De 2 a 6, com cor e nome, e rodízio de quem desenha se os jogadores forem cadastrados |
+| Como jogar | Desenho, mímica ou sorteio entre os dois a cada rodada |
+| Modos | Tabuleiro com dado, Pontos e Cartinha de 5 palavras |
+| Desenho na tela | Cores, espessura, borracha e desfazer; o desenho aparece junto da resposta no fim da rodada |
+| Palavras | 6 categorias para adultos, 4 para crianças, sem repetir até acabarem, mais palavras próprias |
+| Cronômetro | A cor da equipe esvazia na tela inteira, dá para ver de longe; pausa, tique-taque e contagem 3, 2, 1 |
+| Partida salva | Fechou o app? Continue de onde parou. "Marquei errado" desfaz o último resultado |
+
+## Estrutura
+
+```
+src/             O jogo (HTML, CSS, JS, palavras e fontes). É aqui que se edita.
+android/base/    Manifesto, classes.dex e resources.arsc do casco Android (WebView)
+android/icons/   Ícones do app (gerados por tools/mkicons.py)
+tools/           Scripts de build, assinatura e ícones
+version.json     Nome, código, pacote e rótulo do app
+index.html       Jogo em arquivo único (gerado; usado pelo GitHub Pages)
+```
+
+## Rodar localmente
+
+Abra `src/index.html` no navegador. Não precisa de servidor nem de instalação.
+
+## Gerar o jogo em arquivo único
+
+```bash
+python tools/build_html.py
+```
+
+## Gerar o APK
+
+Requisitos: Python 3 com o pacote `cryptography`, e um JDK (para o `jarsigner`). Não precisa do Android SDK.
+
+```bash
+pip install cryptography pillow
+
+# 1. gere o index.html
+python tools/build_html.py
+
+# 2. crie a chave uma única vez (e guarde o arquivo e a senha em lugar privado)
+IA_KS_PASS='uma-senha-forte' python tools/make_keystore.py
+
+# 3. gere o APK assinado em dist/
+IA_KS_PASS='uma-senha-forte' python tools/build_apk.py
+```
+
+Para lançar uma versão nova, edite `version.json` (o nome precisa ter 5 caracteres, como `2.1.0`, e o `code` deve subir a cada versão) e repita os passos 1 e 3.
+
+**Sobre a chave:** o Android só aceita uma atualização se o APK novo for assinado com a mesma chave do instalado. Se você perder `keystore/imagemeacao.p12`, terá de pedir que as pessoas desinstalem o app antes de instalar uma versão nova. A pasta `keystore/` e os arquivos `*.p12` estão no `.gitignore`. Não os publique.
+
+Para regenerar os ícones: `python tools/mkicons.py caminho/para/Boldonse-Regular.ttf` (precisa do Pillow e do arquivo TTF da fonte, que não vai no repositório).
+
+## Como o APK funciona
+
+É uma casca Android mínima que abre `assets/index.html` dentro de uma WebView, vibra pelo aparelho e trata o botão voltar. O `build_apk.py` troca o jogo, os ícones, o nome, o pacote e a versão, e assina o resultado nos esquemas v1 e v2.
+
+## Licenças
+
+- Código: [MIT](LICENSE).
+- Fontes **Boldonse** e **Work Sans**: SIL Open Font License 1.1. As licenças estão em `src/fonts/` e devem acompanhar as fontes em qualquer redistribuição. As fontes embutidas são subconjuntos (só caracteres latinos usados no app).
