@@ -33,6 +33,8 @@
   --cD:#17996B; --cD-on:#17161B;
   --cL:#8B55DB; --cL-on:#F4EEDF;
   --cE:#E5539A; --cE-on:#17161B;
+  /* regiões do mapa */
+  --z1:#F3E5B8; --z1b:#BFE0E3; --z2:#DCEBC6; --z2b:#8DBF6E; --z3:#E2DCEE; --z3b:#A99CC9; --z4:#F8DCCB; --trunk:#8A6A4A;
   /* tipografia */
   --f-display:"Boldonse","Arial Black",Impact,sans-serif;
   --f-body:"Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -161,6 +163,7 @@ details.adv .in{display:flex;flex-direction:column;gap:var(--s3);padding-bottom:
 .head .bar{display:flex;align-items:center;gap:var(--s2);margin:0 calc(var(--s2) * -1)}
 .head .bar .pill{margin-left:auto}
 .pill{display:inline-flex;align-items:center;gap:var(--s2);min-height:36px;padding:0 var(--s3);border-radius:18px;background:var(--panel);color:var(--ink);font-weight:700;font-size:15px}
+.row>.pill{flex:none}
 .pill.dk{background:var(--ink);color:var(--paper)}
 .who{font-size:min(10vw,44px);line-height:1.25}
 .pass{font-size:16px;font-weight:700}
@@ -176,16 +179,46 @@ details.adv .in{display:flex;flex-direction:column;gap:var(--s3);padding-bottom:
 .sc .chip{width:32px;height:32px;border-radius:9px;font-weight:700;font-size:15px}
 .sc .nm{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
 .sc .pt{font-family:var(--f-display);font-size:18px}
-.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.sq{aspect-ratio:1;border-radius:9px;background:var(--c,var(--ink));color:var(--on,var(--paper));position:relative;display:grid;place-items:center}
-.sq .ico{width:18px;height:18px;stroke-width:2.4}
-.sq.edge{background:var(--ink);color:var(--paper)}
-.sq .ap{position:absolute;top:2px;right:2px;width:12px;height:12px}
-.sq .pw{position:absolute;left:0;right:0;bottom:-5px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
-.pawn{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
-.pawn.cur{width:17px;height:17px}
+.lower{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);--bg:var(--paper);--fg:var(--ink);--fg-muted:var(--muted);--edge:var(--line);--panel:var(--paper-2);--btn-bg:var(--ink);--btn-fg:var(--paper);border-radius:var(--r3) var(--r3) 0 0;overflow:hidden}
 
-.lower{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);--bg:var(--paper);--fg:var(--ink);--fg-muted:var(--muted);--edge:var(--line);--panel:var(--paper-2);--btn-bg:var(--ink);--btn-fg:var(--paper);border-radius:var(--r3) var(--r3) 0 0}
+/* mapa do tabuleiro */
+.strip{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s3) var(--s4) var(--s2);scrollbar-width:none;flex:none}
+.strip::-webkit-scrollbar{display:none}
+.sch{flex:none;display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s3) 0 var(--s2);border-radius:var(--r1);background:var(--paper-2);color:var(--ink);font-weight:700;font-size:15px}
+.sch.cur{background:var(--card);box-shadow:inset 0 0 0 3px var(--ink)}
+.sch .chip{width:28px;height:28px;border-radius:8px;font-size:14px}
+.sch .pt{font-family:var(--f-display);font-size:14px}
+.mapwrap{position:relative;flex:1;min-height:150px;margin:var(--s2) var(--s3) var(--s3);border-radius:var(--r2);overflow:hidden;background:var(--z4);box-shadow:0 0 0 3px var(--ink)}
+.mapview{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mapview:focus-visible{outline-offset:-6px}
+.mapview svg{display:block;width:100%;height:auto}
+.mapui{position:absolute;inset:0;pointer-events:none}
+.mapui>*{pointer-events:auto}
+.mapbtn{position:absolute;right:var(--s2);width:44px;height:44px;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 2.5px var(--ink);display:grid;place-items:center}
+.mapbtn:active{transform:scale(.94)}
+.dieov{position:absolute;top:var(--s2);left:var(--s2);pointer-events:none}
+.dieov .die{width:72px;height:72px;padding:10px;gap:3px;border-radius:15px;margin:0}
+.banner{position:absolute;left:var(--s3);right:var(--s3);bottom:var(--s3);background:var(--ink);color:var(--paper);border-radius:var(--r1);padding:var(--s3);font-weight:700;text-align:center;display:none;line-height:1.3;font-size:16px}
+.thumb{flex:none;width:76px;height:58px;border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 0 0 3px var(--paper)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+#mapsvg .rd0{fill:none;stroke:var(--ink);stroke-width:46;stroke-linecap:round;stroke-linejoin:round}
+#mapsvg .rd1{fill:none;stroke:var(--card);stroke-width:38;stroke-linecap:round;stroke-linejoin:round}
+#mapsvg .rd2{fill:none;stroke:var(--line);stroke-width:2.5;stroke-dasharray:2 11;stroke-linecap:round;stroke-linejoin:round}
+#mapsvg .mz{font-family:var(--f-display);font-size:15px;fill:var(--muted);opacity:.6}
+#mapsvg .mlab{font-family:var(--f-body);font-weight:700;font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
+#mapsvg .psh{fill:var(--ink);opacity:.28}
+#mapsvg .pbody,#mapsvg .phead{fill:var(--c);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+#mapsvg .pletter{font-family:var(--f-body);font-weight:700;font-size:12px;fill:var(--on);text-anchor:middle}
+#mapsvg .pmark{fill:var(--ink);stroke:var(--card);stroke-width:2;stroke-linejoin:round;animation:bob .7s ease-in-out infinite alternate}
+#mapsvg .cdn{font-family:var(--f-display);font-size:13px;fill:var(--ink);text-anchor:middle}
+@keyframes bob{to{transform:translateY(-4px)}}
+.legend{display:flex;flex-direction:column;gap:var(--s3)}
+.legend .lg{display:flex;align-items:center;gap:var(--s3);color:var(--ink)}
+.legend .lg b{display:block;font-size:16px}
+.legend .lg span{font-size:15px;color:var(--muted);line-height:1.3}
+.legend.cats6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.legend.cats6 .lg span{font-weight:700;color:var(--ink);font-size:15px}
+.die.hit{animation:spin .55s var(--ease)}
 
 /* carta secreta */
 .card{position:relative;flex:1;min-height:300px;max-height:460px;border-radius:var(--r2);background:var(--card);color:var(--ink);overflow:hidden;touch-action:none;display:flex;flex-direction:column}
@@ -315,6 +348,7 @@ details.adv .in{display:flex;flex-direction:column;gap:var(--s3);padding-bottom:
   .mark{font-size:min(14vw,60px)}
   .top{min-height:56px}
   .head{padding-bottom:var(--s3)}
+  .lower.ap .mapwrap{display:none}
 }
 @media (min-width:600px){
   .screen>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
@@ -373,7 +407,10 @@ const IC={
  quote:'<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>',
  search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
  vol:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 010 6"/>',
- mute:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6M21 9l-4 6"/>'
+ mute:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6M21 9l-4 6"/>',
+ fwd:'<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',
+ rew:'<path d="M19 6l-6 6 6 6M12 6l-6 6 6 6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/>'
 };
 const ico=(n,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${(IC[n]||'').replace(/class="f"/g,'fill="currentColor" stroke="none"')}</svg>`;
 
@@ -401,7 +438,7 @@ const sn=n=>String(n).replace(/^equipe\s+/i,'').trim()||String(n);
 const initial=n=>([...String(n).replace(/^equipe\s+/i,'').trim()][0]||'?').toUpperCase();
 const catChip=(k,cls='')=>`<span class="chip ${cls}" style="${ccs(k)}">${ico(CATS[k].i)}</span>`;
 const MODEINFO={
- board:'Tabuleiro com dado. Acertou, a equipe anda e continua jogando.',
+ board:'Mapa com quatro regiões e dado. Acertou, o peão anda casa a casa e a equipe continua jogando.',
  points:'Uma palavra por vez. Normal vale 1 ponto, Difícil e Expressões valem 2.',
  card5:'Cada equipe recebe uma cartinha com 5 palavras e tenta acertar o máximo no tempo. 1 ponto por palavra.'};
 
@@ -410,14 +447,14 @@ let S=LS.get('ia_save',null);
 let custom=Object.assign({P:[],O:[],A:[],D:[],L:[],E:[]},LS.get('ia_custom',{}));
 let used=new Set(LS.get('ia_used',[]));
 let lastDrawn=LS.get('ia_last',[]);
-let cfg=Object.assign({teams:[{name:TNAMES[0],color:0,players:''},{name:TNAMES[1],color:1,players:''}],mode:'board',boardLen:40,target:15,time:60,deck:'adulto',skips:1,allPlay:true,canvas:false,sound:true,tick:false,style:'desenho',cats:KEYS.slice()},LS.get('ia_cfg',{}));
+let cfg=Object.assign({teams:[{name:TNAMES[0],color:0,players:''},{name:TNAMES[1],color:1,players:''}],mode:'board',boardLen:40,target:15,time:60,deck:'adulto',skips:1,allPlay:true,events:true,canvas:false,sound:true,tick:false,style:'desenho',cats:KEYS.slice()},LS.get('ia_cfg',{}));
 cfg.teams.forEach(t=>t.color=colorIdx(t.color));
 if(S){S.teams.forEach(t=>t.color=colorIdx(t.color));if(S.cfg)S.cfg.teams.forEach(t=>t.color=colorIdx(t.color))}
 if(!KEYS.every(k=>Array.isArray(custom[k])))KEYS.forEach(k=>{if(!Array.isArray(custom[k]))custom[k]=[]});
 const save=()=>{if(S)LS.set('ia_save',S);else{try{localStorage.removeItem('ia_save')}catch(e){}}LS.set('ia_cfg',cfg)};
 const saveUsed=()=>{LS.set('ia_used',[...used]);LS.set('ia_last',lastDrawn)};
 addEventListener('pagehide',()=>{saveUsed();save()});
-let timerH=null,actx=null,T0=null,SCR='home',undoSnap=null,PICS={},WL=null,cvState=null;
+let anim=0,timerH=null,actx=null,T0=null,SCR='home',undoSnap=null,PICS={},WL=null,cvState=null;
 const app=$('#app');
 
 /* ========= som, vibração, tela acesa ========= */
@@ -446,7 +483,7 @@ const randCat=()=>{const cs=activeCats(S?S.cfg:cfg);return cs[rnd(cs.length)]};
 
 /* ========= camadas: tela, folha, aviso ========= */
 function show(name,inner,o={}){
- SCR=name;$$('.confetti').forEach(e=>e.remove());
+ SCR=name;anim++;window._rolling=false;$$('.confetti').forEach(e=>e.remove());
  if(o.keep&&$('#scr')){const s=$('#scr');s.innerHTML=inner;return s}
  app.innerHTML=`<div class="screen ${o.cls||''}${o.back?' back':''}" ${o.style?`style="${o.style}"`:''} id="scr" tabindex="-1">${inner}</div>`;
  const s=$('#scr');try{s.focus({preventScroll:true})}catch(e){}return s}
@@ -540,7 +577,7 @@ function setup(back){
    <div class="label"><span>Baralho</span></div>${segHTML('deck',[['adulto','Adulto'],['misto','Misto'],['infantil','Infantil']],cfg.deck)}
    <div class="label"><span>${cfg.mode==='card5'?'Trocas de cartinha por vez':'Pulos por rodada'}</span></div>${segHTML('skips',[[0,'0'],[1,'1'],[2,'2'],[3,'3']],cfg.skips)}
    ${cfg.style!=='mimica'?`<div class="label"><span>Onde desenhar</span></div>${segHTML('canvas',[['false','No papel'],['true','Na tela']],cfg.canvas)}`:''}
-   ${cfg.mode==='board'?`<div class="label"><span>Casas com estrela: todos jogam</span></div>${segHTML('allPlay',[['true','Sim'],['false','Não']],cfg.allPlay)}`:''}
+   ${cfg.mode==='board'?`<div class="label"><span>Casas com estrela: todos jogam</span></div>${segHTML('allPlay',[['true','Sim'],['false','Não']],cfg.allPlay)}<div class="label"><span>Casas especiais: bônus, recuo e troca</span></div>${segHTML('events',[['true','Sim'],['false','Não']],cfg.events)}`:''}
    <div class="label"><span>Sons</span></div>${segHTML('sound',[['true','Ligados'],['false','Desligados']],cfg.sound)}
    <div class="label"><span>Tique-taque no cronômetro</span></div>${segHTML('tick',[['true','Ligado'],['false','Desligado']],cfg.tick)}
   </div></details>
@@ -555,26 +592,25 @@ ACT.cat=k=>{const c=cfg.cats;const i=c.indexOf(k);if(i>=0){if(c.filter(x=>catsAv
 ACT.startGame=()=>{cfg.teams.forEach((t,i)=>{if(!t.name.trim())t.name=TNAMES[t.color]});startGame()};
 
 /* ========= montagem da partida ========= */
-function makeBoard(n,cats,ap){
+function makeBoard(n,cats,ap,ev){
  const b=[{k:'S',ap:true}];let seq=[];
  for(let i=1;i<n-1;i++){if(!seq.length)seq=shuffle(cats.slice());b.push({k:seq.pop(),ap:ap&&i%6===0})}
- b.push({k:'F',ap:false});return b}
+ b.push({k:'F',ap:false});
+ if(ev){let types=[],i=3+rnd(2);
+  while(i<n-3){const q=b[i];
+   if(q.ap||b[i-1].ap||b[i+1].ap){i++;continue}
+   if(!types.length)types=shuffle(['bonus','back','swap']);
+   q.ev=types.pop();i+=5+rnd(3)}}
+ return b}
 function startGame(){
  const c=JSON.parse(JSON.stringify(cfg));c.cats=activeCats(c);
  S={cfg:c,teams:c.teams.map(t=>({name:t.name,color:t.color,players:String(t.players||'').split(',').map(s=>s.trim()).filter(Boolean),pi:0,pos:0,score:0,hits:0,miss:0})),
-  log:[],cur:0,board:c.mode==='board'?makeBoard(c.boardLen,c.cats,c.allPlay):null,round:1,turns:0,winner:null,firstAP:c.mode==='board'};
+  log:[],cur:0,board:c.mode==='board'?makeBoard(c.boardLen,c.cats,c.allPlay,c.events):null,round:1,turns:0,winner:null,firstAP:c.mode==='board'};
  PICS={};save();turnScreen()}
 const drawerName=t=>t.players.length?t.players[t.pi%t.players.length]:null;
 const nextDrawer=t=>{t.pi++};
 const how=()=>MODES[(S.pending&&S.pending.how)||'desenho'];
 function scoreHTML(){return `<div class="score ${S.teams.length<=3?'c1':''}">${S.teams.map((t,i)=>`<div class="sc ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><span class="chip" style="${tcs(t)}">${esc(initial(t.name))}</span><span class="nm">${esc(sn(t.name))}</span><span class="pt">${S.board?t.pos+'/'+(S.board.length-1):t.score+'/'+S.cfg.target}</span></div>`).join('')}</div>`}
-function boardHTML(){
- if(!S.board)return '';const n=S.board.length,cols=8;
- return `<div class="board" role="img" aria-label="Tabuleiro, ${n-1} casas">${S.board.map((q,i)=>{
-  const r=Math.floor(i/cols),c=i%cols,col=r%2?cols-1-c:c;
-  const pw=S.teams.map((t,ti)=>t.pos===i?`<i class="pawn ${ti===S.cur?'cur':''}" style="${tcs(t)}"></i>`:'').join('');
-  const edge=q.k==='S'||q.k==='F';
-  return `<div class="sq ${edge?'edge':''}" style="grid-column:${col+1};grid-row:${r+1};${edge?'':ccs(q.k)}">${q.k==='S'?ico('play','fill'):q.k==='F'?ico('flag'):ico(CATS[q.k].i)}${q.ap&&q.k!=='S'?`<svg class="ico fill ap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>`:''}<div class="pw">${pw}</div></div>`}).join('')}</div>`}
 function currentSquare(){
  const t=S.teams[S.cur];if(!S.board)return {k:randCat(),ap:false};
  if(S.firstAP)return {k:randCat(),ap:true,first:true};
@@ -598,9 +634,10 @@ function turnScreen(){
  show('game',`<div class="head"><div class="bar"><button class="iconbtn" type="button" data-a="menu" aria-label="Menu">${ico('menu')}</button><span class="pill">Rodada ${S.round}</span><span class="pill dk">${ico(M.i,'sm')}${M.n}</span></div>
   ${who}
   <div class="row wrap" style="gap:var(--s2)">${p.final?`<span class="pill dk">${ico('flag','sm')}Desafio final: acertem para vencer</span>`:''}${p.words?`<span class="pill">${ico('cards','sm')}Cartinha com 5 palavras</span>`:`<span class="pill" style="flex:none"><span class="chip" style="${ccs(p.k)};width:24px;height:24px;border-radius:7px">${ico(CATS[p.k].i,'sm')}</span>${CATS[p.k].n}</span>`}</div></div>
-  <div class="lower"><div class="body">${scoreHTML()}${boardHTML()}</div>
+  <div class="lower ${p.ap?'ap':''}">${S.board?stripHTML()+mapWrap():`<div class="body">${scoreHTML()}</div>`}
   <div class="foot"><button class="btn big" type="button" data-a="secret">Pegar a ${p.words?'cartinha':'carta'}</button><p class="hint" style="text-align:center">Só ${p.ap?'quem vai '+(p.how==='mimica'?'fazer mímica':'desenhar'):'o '+M.who.toLowerCase()} pode olhar.</p></div></div>`,
   {cls:'flood',style:p.ap?stripes+';--on:var(--ink)':tcs(t)});
+ if(S.board)mapInit(S.cur);
 }
 ACT.secret=()=>secret();
 ACT.menu=()=>modal(`<h3>Menu</h3>`,[['Voltar','alt',null],['Palavras da partida ('+((S&&S.log)||[]).length+')','alt',()=>history(turnScreen)],['Regras','alt',()=>rules(turnScreen)],['Início','alt',()=>home()],['Encerrar partida','bad',()=>modal('<h3>Encerrar a partida?</h3><p>O progresso desta partida será perdido.</p>',[['Não','alt',null],['Sim, encerrar','bad',()=>{S=null;save();home()}]])]]);
@@ -714,19 +751,18 @@ ACT.next=()=>turnScreen();
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=n=>`<div class="die" id="die" role="img" aria-label="${n?'Dado: '+n:'Dado'}">${Array.from({length:9},(_,i)=>`<i class="${n&&PIPS[n].includes(i)?'on':''}"></i>`).join('')}</div>`;
 function dice(p,w,pic){
- const t=S.teams[w];
- show('game',`<div class="body" style="padding-top:var(--s5)">
-  <div class="verdict" style="${tcs(t)}"><p class="h2">${esc(t.name)} acertou</p><p style="font-weight:700">Agora jogue o dado.</p></div>
-  <div class="wordbox"><span class="small muted">A palavra era</span><div class="w">${esc(p.word)}</div></div>
-  ${picHTML(pic)}${undoBtn()}${dieHTML(0)}<div id="after"></div></div>
-  <div class="foot" id="df"><button class="btn big" type="button" data-a="roll">Jogar o dado</button></div>`);
- window._dice={w}}
-ACT.roll=()=>{
- const t=S.teams[window._dice.w],d=$('#die'),n=1+rnd(6);let k=0;$('#df button').disabled=true;const u=$('[data-a=undo]');if(u)u.remove();
- const setFace=v=>{[...d.children].forEach((e,i)=>e.classList.toggle('on',PIPS[v].includes(i)))};
- const iv=setInterval(()=>{setFace(1+rnd(6));beep(300+k*40,.04,'square',.1);if(++k>10){clearInterval(iv);setFace(n);d.classList.add('roll');beep(900,.15);vib(50);
-  t.pos=Math.min(S.board.length-1,t.pos+n);save();
-  setTimeout(()=>{const fin=t.pos===S.board.length-1;$('#after').innerHTML=`<p class="lead" style="text-align:center;font-weight:700;margin:0 auto">${fin?'Chegou ao fim. Agora o desafio final.':'Avançou '+n+' casa'+(n>1?'s':'')+'. A equipe continua jogando.'}</p>${boardHTML()}`;$('#df').innerHTML='<button class="btn big" type="button" data-a="next">Continuar</button>';const b=$('#scr .body');if(b)b.scrollTop=b.scrollHeight},500)}},70)};
+ const t=S.teams[w];window._dice={w};window._info=null;window._rolling=false;window._pic=pic||null;
+ show('game',`<div class="head" style="padding:var(--s5) var(--s4) var(--s4);gap:var(--s2)">
+   <div class="row" style="align-items:center;gap:var(--s3)">
+    <div style="flex:1;min-width:0"><p class="pass">Acertou! A palavra era</p><h1 class="h1 who" style="font-size:min(8vw,30px);line-height:1.6">${esc(p.word)}</h1><p class="pass">${esc(t.name)} joga o dado</p></div>
+    ${pic?`<button class="thumb" type="button" data-a="bigpic" aria-label="Ver o desenho"><img src="${pic}" alt="Desenho desta rodada"></button>`:''}
+   </div></div>
+  <div class="lower">${mapWrap(`<div class="dieov">${dieHTML(0)}</div><div class="banner" id="bn" role="status">Jogue o dado para andar.</div>`)}
+  <div class="foot" id="df"><button class="btn big" id="rollbtn" type="button" data-a="roll">Jogar o dado</button><button class="btn ghost" type="button" data-a="undo">${ico('undo','sm')}Marquei errado</button></div></div>`,
+  {cls:'flood',style:tcs(t)});
+ const b=$('#bn');if(b)b.style.display='block';
+ mapInit(w)}
+ACT.bigpic=()=>{if(window._pic)modal(`<div class="pic"><img src="${window._pic}" alt="Desenho desta rodada"></div>`,[['Fechar','',null]])};
 
 /* ---- cartinha: rodada ---- */
 function play5(){
@@ -793,7 +829,9 @@ function rules(back){
  const sec=(h,html)=>`<div class="rsec"><h3 class="h2">${h}</h3>${html}</div>`;
  show(back===home?'rules':'rules2',`${topbar('Regras')}<div class="body">
   ${sec('Objetivo','<p>Sua equipe adivinha palavras pelo desenho ou pela mímica. No Tabuleiro vence quem chegar ao fim e acertar o desafio final. Em Pontos e Cartinha 5, vence quem chegar primeiro à pontuação escolhida.</p>')}
-  ${sec('A vez, no Tabuleiro','<ul><li>Quem desenha (ou faz mímica) pega a carta da categoria da casa e olha sozinho.</li><li>Toque em começar. Depois da contagem 3, 2, 1 o tempo corre e a equipe chuta em voz alta.</li><li>Acertou: a equipe joga o dado, anda e continua jogando com outra pessoa.</li><li>Errou ou o tempo acabou: a vez passa. A próxima equipe joga a categoria da casa onde está.</li><li>Com os jogadores cadastrados, o app faz o rodízio de quem desenha.</li></ul>')}
+  ${sec('A vez, no Tabuleiro','<ul><li>Quem desenha (ou faz mímica) pega a carta da categoria da casa e olha sozinho.</li><li>Toque em começar. Depois da contagem 3, 2, 1 o tempo corre e a equipe chuta em voz alta.</li><li>Acertou: a equipe joga o dado e o peão pula casa a casa. Depois continua jogando, com outra pessoa.</li><li>Errou ou o tempo acabou: a vez passa. A próxima equipe joga a categoria da casa onde está.</li><li>Com os jogadores cadastrados, o app faz o rodízio de quem desenha.</li></ul>')}
+  ${sec('O mapa','<p>O caminho sobe da Largada até a Chegada, passando por Praia, Floresta, Montanha e Céu. A cor de cada casa é a categoria da palavra. Role o mapa para ver o que vem pela frente e toque no botão de mira para voltar à sua equipe. O botão de interrogação abre a legenda.</p>')}
+  ${sec('Casas especiais','<ul><li><b>Estrela:</b> todos jogam a mesma palavra. Quem acertar primeiro anda.</li><li><b>Bônus:</b> avança mais 3 casas.</li><li><b>Recuo:</b> volta 3 casas.</li><li><b>Troca:</b> troca de lugar com outra equipe, sorteada. Quem já está na Chegada não entra no sorteio.</li></ul><p class=\"hint\">As casas de bônus, recuo e troca só valem uma vez por jogada: quem anda por causa delas não ativa outra casa especial. Dá para desligar em Mais opções.</p>')}
   ${sec('Cartinha 5','<p>A equipe da vez recebe 5 palavras de categorias variadas e tenta acertar o máximo no tempo, em qualquer ordem. Cada palavra vale 1 ponto. Acertando as 5, a vez termina na hora.</p>')}
   ${sec('Todos jogam','<p>Na abertura do Tabuleiro e nas casas com estrela, uma pessoa de cada equipe joga a mesma palavra ao mesmo tempo. Quem acertar primeiro joga o dado e assume a vez.</p>')}
   ${sec('No desenho','<p><b>Proibido:</b> falar, fazer gestos ou mímica, escrever letras ou números, marcar a quantidade de letras.</p><p><b>Vale:</b> dividir a palavra em partes ou sílabas, desenhar coisas com som parecido e combinar vários desenhos.</p>')}
@@ -838,6 +876,201 @@ function onBack(){
 ACT.back=()=>onBack();
 window.onAndroidBack=onBack;window.__back=onBack;
 home();
+
+'use strict';
+/* ========= tabuleiro em mapa =========
+   Um caminho sinuoso que sobe da Largada até a Chegada, em quatro regiões.
+   Os peões pulam casa a casa, com a contagem de passos em cima da cabeça, e a câmera segue quem anda.
+   Depende de app.js (S, IC, ico, CATS, tcs, beep, vib, rnd, shuffle, $, esc, anim). */
+const MAPW=430;
+const ZONES=[{n:'Praia',a:0},{n:'Floresta',a:.27},{n:'Montanha',a:.55},{n:'Céu',a:.8}];
+const EVN={
+ bonus:{i:'fwd',t:'+3',n:'Bônus',d:'Avança 3 casas.',s:'Casa Bônus! Avança 3 casas.'},
+ back:{i:'rew',t:'-3',n:'Recuo',d:'Volta 3 casas.',s:'Casa Recuo! Volta 3 casas.'},
+ swap:{i:'swap',t:'troca',n:'Troca',d:'Troca de lugar com outra equipe, sorteada.',s:'Casa Troca! Vai trocar de lugar com outra equipe.'}};
+const BASEPAD={b:120,t:170};
+
+/* ---- geometria: nós igualmente espaçados ao longo de uma senoide ---- */
+const GEO={};
+function geo(n){
+ if(GEO[n])return GEO[n];
+ const step=58,A=126,wave=600,cx=MAPW/2;
+ const dense=[[cx,0]],nodes=[[cx,0]];let len=0,px=cx,py=0,next=step,y=0;
+ while(nodes.length<n){
+  y+=1;const x=cx+A*Math.sin(2*Math.PI*y/wave);
+  len+=Math.hypot(x-px,y-py);px=x;py=y;dense.push([x,y]);
+  while(nodes.length<n&&len>=next){nodes.push([x,y]);next+=step}
+ }
+ const ymax=y,H=Math.ceil(ymax+BASEPAD.b+BASEPAD.t),Y=v=>H-BASEPAD.b-v;
+ const g={H,ymax,nodes:nodes.map(([x,yy])=>({x,y:Y(yy)})),dense:dense.map(([x,yy])=>({x,y:Y(yy)}))};
+ g.road='M'+g.dense.filter((_,i)=>i%5===0||i===g.dense.length-1).map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' L');
+ g.roadX=Yv=>{const k=Math.max(0,Math.min(g.dense.length-1,Math.round(H-BASEPAD.b-Yv)));return g.dense[k].x};
+ GEO[n]=g;return g}
+const zoneEdge=(g,n,z)=>{const idx=Math.max(1,Math.round(ZONES[z].a*(n-1)));return (g.nodes[idx-1].y+g.nodes[idx].y)/2};
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---- peças desenhadas ---- */
+const icg=(name,sz,color,fill)=>`<g transform="translate(${-sz/2} ${-sz/2}) scale(${sz/24})" style="color:${color}" fill="${fill||'none'}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${(IC[name]||'').replace(/class="f"/g,'fill="currentColor" stroke="none"')}</g>`;
+function tileInner(q){
+ if(q.k==='S')return `<circle r="23" style="fill:var(--ink);stroke:var(--paper);stroke-width:3"/>${icg('play',20,'var(--paper)','var(--paper)')}`;
+ if(q.k==='F')return `<circle r="37" style="fill:var(--warn);stroke:var(--ink);stroke-width:4"/><circle r="28" style="fill:var(--card);stroke:var(--ink);stroke-width:2.5"/>${icg('star',34,'var(--ink)','var(--warn)')}`;
+ let s='';
+ if(q.ev)s+=`<circle r="26" style="fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:4 4"/>`;
+ else if(q.ap)s+=`<circle r="26" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`;
+ s+=`<circle r="20" style="fill:var(--c${q.k});stroke:var(--ink);stroke-width:3"/>${icg(CATS[q.k].i,18,`var(--c${q.k}-on)`)}`;
+ if(q.ap)s+=`<g transform="translate(16 -16)"><circle r="10" style="fill:var(--warn);stroke:var(--ink);stroke-width:2.5"/>${icg('star',12,'var(--ink)','var(--ink)')}</g>`;
+ if(q.ev)s+=`<g transform="translate(16 -16)"><circle r="10" style="fill:var(--ink);stroke:var(--paper);stroke-width:2"/>${icg(EVN[q.ev].i,13,'var(--paper)')}</g>`;
+ return s}
+const DEC={
+ pond:s=>`<ellipse rx="${36*s}" ry="${21*s}" style="fill:var(--z1b);stroke:var(--ink);stroke-width:2.5"/><path d="M${-18*s},-2q${6*s},-6 ${12*s},0t${12*s},0t${12*s},0" style="fill:none;stroke:var(--card);stroke-width:3;stroke-linecap:round"/>`,
+ palm:s=>`<g transform="scale(${s})"><path d="M0,0Q5,-22 -2,-42" style="fill:none;stroke:var(--trunk);stroke-width:5;stroke-linecap:round"/>${[-75,-38,0,38,75].map(a=>`<ellipse cx="0" cy="-13" rx="5" ry="14" transform="translate(-2 -42) rotate(${a})" style="fill:var(--z2b);stroke:var(--ink);stroke-width:2"/>`).join('')}</g>`,
+ tree:s=>`<g transform="scale(${s})"><rect x="-3" y="-16" width="6" height="18" rx="2" style="fill:var(--trunk);stroke:var(--ink);stroke-width:2"/><circle cx="0" cy="-30" r="16" style="fill:var(--z2b);stroke:var(--ink);stroke-width:2.5"/><circle cx="-10" cy="-21" r="10" style="fill:var(--z2b);stroke:var(--ink);stroke-width:2.5"/><circle cx="10" cy="-22" r="9" style="fill:var(--z2b);stroke:var(--ink);stroke-width:2.5"/></g>`,
+ bush:s=>`<g transform="scale(${s})"><circle cx="-8" cy="-7" r="10" style="fill:var(--z2b);stroke:var(--ink);stroke-width:2.5"/><circle cx="8" cy="-8" r="12" style="fill:var(--z2b);stroke:var(--ink);stroke-width:2.5"/></g>`,
+ peak:s=>`<g transform="scale(${s})"><path d="M-32,0L0,-56L32,0Z" style="fill:var(--z3b);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round"/><path d="M-10,-36L0,-56L10,-36L3,-40L-3,-33Z" style="fill:var(--card);stroke:var(--ink);stroke-width:2;stroke-linejoin:round"/></g>`,
+ rock:s=>`<g transform="scale(${s})"><path d="M-16,0Q-18,-14 -6,-16Q8,-20 15,-8Q18,-2 14,0Z" style="fill:var(--z3b);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round"/></g>`,
+ cloud:s=>`<g transform="scale(${s})" style="fill:var(--card)"><circle cx="-14" cy="0" r="12"/><circle cx="2" cy="-8" r="16"/><circle cx="18" cy="0" r="12"/><rect x="-26" y="0" width="54" height="12" rx="6"/></g>`,
+ spark:s=>`<g transform="scale(${s})"><path d="M0,-14L4,-4L14,0L4,4L0,14L-4,4L-14,0L-4,-4Z" style="fill:var(--warn);stroke:var(--ink);stroke-width:2;stroke-linejoin:round"/></g>`};
+const ZDEC=[['pond','palm','palm','pond'],['tree','tree','bush','tree'],['peak','rock','peak','peak'],['cloud','spark','cloud','cloud']];
+function wavyTop(y,z){let d=`M0,${y.toFixed(1)}`;for(let x=12;x<=MAPW+12;x+=12)d+=` L${x},${(y+Math.sin(x/34+z*2)*7).toFixed(1)}`;return d}
+
+function mapLabel(){return `Tabuleiro com ${S.board.length-1} casas. `+S.teams.map(t=>`${t.name}: casa ${t.pos}`).join('. ')}
+function pawnSVG(t,i){
+ return `<g class="pw" id="pw${i}" style="--c:var(--t${t.color});--on:var(--t${t.color}-on)"><ellipse class="psh" cx="0" cy="1" rx="13" ry="4.5"/><path class="pbody" d="M-12,0Q-12,-9 -5,-14L5,-14Q12,-9 12,0Z"/><circle class="phead" cx="0" cy="-21" r="7.5"/><text class="pletter" x="0" y="-3.6">${esc(initial(t.name))}</text>${i===S.cur?'<path class="pmark" d="M-6,-38L6,-38L0,-30Z"/>':''}</g>`}
+function mapSVG(){
+ const n=S.board.length,g=geo(n),H=g.H,W=MAPW,R=rng(n*7919);
+ let s=`<svg id="mapsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mapLabel())}" preserveAspectRatio="xMidYMin meet">`;
+ const edges=ZONES.map((_,z)=>z===0?H:zoneEdge(g,n,z));
+ s+=`<rect width="${W}" height="${H}" style="fill:var(--z4)"/>`;
+ for(let z=ZONES.length-2;z>=0;z--){const top=edges[z+1];s+=`<path d="${wavyTop(top,z)} L${W},${H} L0,${H} Z" style="fill:var(--z${z+1})"/>`}
+ // regiões: nome e decoração
+ for(let z=0;z<ZONES.length;z++){
+  const top=z===ZONES.length-1?0:edges[z+1],bot=edges[z]===H?H:edges[z];
+  s+=`<text class="mz" x="14" y="${(top+30).toFixed(0)}">${ZONES[z].n}</text>`;
+  for(let y=top+60;y<bot-30;y+=66+R()*30){
+   const rx=g.roadX(y);let side=rx>W/2+30?-1:rx<W/2-30?1:(R()<.5?-1:1);
+   for(let k=0;k<2;k++){
+    const lo=side<0?14:rx+68,hi=side<0?rx-68:W-14;
+    if(hi-lo>=34){const x=lo+R()*(hi-lo),yy=y+(R()-.5)*30,sc=.85+R()*.5,kind=ZDEC[z][Math.floor(R()*4)];
+     s+=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)})">${DEC[kind](sc)}</g>`}
+    if(R()<.65)break;side=-side}
+  }
+ }
+ // estrada
+ s+=`<path d="${g.road}" class="rd0"/><path d="${g.road}" class="rd1"/><path d="${g.road}" class="rd2"/>`;
+ // casas
+ S.board.forEach((q,i)=>{const p=g.nodes[i];
+  s+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${tileInner(q)}${q.k==='S'?'<text class="mlab" y="44">LARGADA</text>':q.k==='F'?'<text class="mlab" y="-46">CHEGADA</text>':q.ev?`<text class="mlab" y="40">${EVN[q.ev].t}</text>`:''}</g>`});
+ // peões: o da vez por último, para ficar por cima
+ const order=S.teams.map((_,i)=>i).sort((a,b)=>(a===S.cur)-(b===S.cur));
+ s+=`<g id="pawns">${order.map(i=>pawnSVG(S.teams[i],i)).join('')}</g>`;
+ s+=`<g id="cd" style="display:none"><circle r="14" style="fill:var(--paper);stroke:var(--ink);stroke-width:3"/><text class="cdn" y="5">0</text></g>`;
+ return s+'</svg>'}
+function mapWrap(extra=''){
+ return `<div class="mapwrap"><div class="mapview" id="mv" tabindex="0" aria-label="Tabuleiro. Role para ver o caminho.">${mapSVG()}</div>
+ <div class="mapui"><button class="mapbtn" type="button" data-a="legend" aria-label="Legenda do tabuleiro" style="top:var(--s2)">${ico('info')}</button><button class="mapbtn" type="button" data-a="recenter" aria-label="Voltar para a minha equipe" style="top:58px">${ico('pin')}</button>${extra}</div></div>`}
+function stripHTML(){const last=S.board.length-1;return `<div class="strip" aria-label="Placar do tabuleiro">${S.teams.map((t,i)=>`<div class="sch ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><span class="chip" style="${tcs(t)}">${esc(initial(t.name))}</span><span>${esc(sn(t.name))}</span><span class="pt">${t.pos}/${last}</span></div>`).join('')}</div>`}
+
+/* ---- peões e câmera ---- */
+function pawnXY(ti){
+ const t=S.teams[ti],nd=geo(S.board.length).nodes[t.pos];
+ const same=S.teams.map((_,i)=>i).filter(i=>S.teams[i].pos===t.pos),k=same.indexOf(ti),c=same.length;
+ return {x:nd.x+(k-(c-1)/2)*17,y:nd.y+6+(c>1&&k%2?5:0)}}
+function setPawn(ti,x,y,sx=1,sy=1){const g=$('#pw'+ti);if(!g)return;const c=ti===S.cur?1.15:1;g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(c*sx).toFixed(3)} ${(c*sy).toFixed(3)})`)}
+function placePawns(){S.teams.forEach((_,i)=>{const p=pawnXY(i);setPawn(i,p.x,p.y)});const c=$('#cd');if(c)c.style.display='none'}
+const mapScale=()=>{const s=$('#mapsvg');return s?s.getBoundingClientRect().width/MAPW:1};
+function camTarget(y){const v=$('#mv');if(!v)return 0;return Math.max(0,Math.min(v.scrollHeight-v.clientHeight,y*mapScale()-v.clientHeight*0.6))}
+function camSet(y,ease){const v=$('#mv');if(!v)return;const t=camTarget(y);v.scrollTop=ease>=1?t:v.scrollTop+(t-v.scrollTop)*ease}
+function camGlide(y){const v=$('#mv');if(v)v.scrollTo({top:camTarget(y),behavior:RMQ()?'auto':'smooth'})}
+function mapInit(ti){placePawns();const y=pawnXY(ti).y;camSet(y,1);requestAnimationFrame(()=>camSet(y,1))}
+ACT.recenter=()=>camGlide(pawnXY(S.cur).y);
+ACT.legend=()=>{
+ const tile=(q,t,d)=>`<div class="lg"><svg viewBox="-32 -32 64 64" width="44" height="44" aria-hidden="true">${tileInner(q)}</svg><div><b>${t}</b><span>${d}</span></div></div>`;
+ const evOn=S&&S.cfg&&S.cfg.events;
+ modal(`<h3>Legenda</h3><div class="legend">
+  ${tile({k:'S'},'Largada','Todos começam aqui.')}
+  ${tile({k:'P',ap:true},'Casa com estrela','Todos jogam a mesma palavra. Quem acertar primeiro anda.')}
+  ${evOn?Object.keys(EVN).map(e=>tile({k:'O',ev:e},'Casa '+EVN[e].n,EVN[e].d)).join(''):''}
+  ${tile({k:'F'},'Chegada','Chegou? Desafio final: acerte para vencer.')}
+ </div><p class="small muted">A cor da casa é a categoria da palavra: ${KEYS.map(k=>CATS[k].s).join(', ')}.</p>
+ <div class="legend cats6">${KEYS.map(k=>`<div class="lg"><svg viewBox="-24 -24 48 48" width="34" height="34" aria-hidden="true">${tileInner({k})}</svg><span>${CATS[k].s}</span></div>`).join('')}</div>`,[['Fechar','',null]])};
+
+/* ---- animação ---- */
+const RMQ=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const frame=()=>new Promise(r=>requestAnimationFrame(r));
+async function tween(id,dur,fn){
+ if(dur<=0){fn(1);return id===anim}
+ let t0=null;
+ for(;;){const t=await frame();if(id!==anim)return false;if(t0===null)t0=t;const k=Math.min(1,(t-t0)/dur);fn(k);if(k>=1)return true}}
+function setCd(x,y,n){const c=$('#cd');if(!c)return;c.style.display='';c.setAttribute('transform',`translate(${x.toFixed(1)} ${(y-50).toFixed(1)})`);c.querySelector('text').textContent=n}
+async function hop(id,ti,a,b,left){
+ const g=geo(S.board.length),A=g.nodes[a],B=g.nodes[b],rm=RMQ(),h=rm?0:28;
+ const ok=await tween(id,rm?90:300,k=>{const x=A.x+(B.x-A.x)*k,y=A.y+6+(B.y-A.y)*k-Math.sin(Math.PI*k)*h;setPawn(ti,x,y);setCd(x,y,left);camSet(y,.22)});
+ if(!ok)return false;
+ beep(480+(left%6)*45,.07,'triangle',.18);vib(8);
+ return tween(id,rm?0:110,k=>{const q=Math.sin(Math.PI*k);setPawn(ti,B.x,B.y+6,1+.14*q,1-.2*q)})}
+async function walk(id,ti,from,to){
+ const dir=to>from?1:-1,steps=Math.abs(to-from);
+ for(let s=1;s<=steps;s++){if(!await hop(id,ti,from+dir*(s-1),from+dir*s,steps-s+1))return false}
+ const c=$('#cd');if(c)c.style.display='none';return true}
+async function swapAnim(id,a,b,pa,pb){
+ const g=geo(S.board.length),A=g.nodes[pa],B=g.nodes[pb],rm=RMQ();
+ beep(300,.5,'sine',.15);
+ return tween(id,rm?0:620,k=>{const arc=rm?0:Math.sin(Math.PI*k)*46;
+  setPawn(a,A.x+(B.x-A.x)*k,A.y+6+(B.y-A.y)*k-arc);setPawn(b,B.x+(A.x-B.x)*k,B.y+6+(A.y-B.y)*k-arc);camSet(A.y+(B.y-A.y)*k,.2)})}
+const say=(id,text,ms)=>{const b=$('#bn');if(b){b.textContent=text;b.style.display='block'}return tween(id,RMQ()?0:ms,()=>{})};
+
+/* ---- jogada do dado: o estado muda por inteiro antes da animação ---- */
+function planMove(wi,n){
+ const t=S.teams[wi],last=S.board.length-1,from=t.pos,to=Math.min(last,from+n),q=S.board[to],plan=[];
+ const info={n,from,to,ev:null,partner:null};
+ t.pos=to;plan.push({type:'say',text:to-from<n?`Tirou ${n}, mas só faltavam ${to-from} casa${to-from>1?'s':''}.`:`Tirou ${n}.`,ms:650},{type:'walk',ti:wi,from,to});
+ if(S.cfg.events&&q&&q.ev&&to>0&&to<last){
+  info.ev=q.ev;const E=EVN[q.ev];
+  plan.push({type:'say',text:E.s,ms:900});
+  if(q.ev==='bonus'){const t2=Math.min(last,to+3);if(t2!==to){t.pos=t2;plan.push({type:'walk',ti:wi,from:to,to:t2})}}
+  if(q.ev==='back'){const t2=Math.max(0,to-3);if(t2!==to){t.pos=t2;plan.push({type:'walk',ti:wi,from:to,to:t2})}}
+  if(q.ev==='swap'){
+   const others=S.teams.map((_,i)=>i).filter(i=>i!==wi&&S.teams[i].pos!==t.pos&&S.teams[i].pos<last);
+   if(others.length){const j=others[rnd(others.length)],pa=t.pos,pb=S.teams[j].pos;S.teams[j].pos=pa;t.pos=pb;info.partner=j;plan.push({type:'swap',a:wi,b:j,pa,pb})}
+   else plan.push({type:'say',text:'Não havia ninguém para trocar.',ms:800})}
+ }
+ info.end=t.pos;info.last=last;
+ info.final=t.pos===last?'Chegou à casa final. Agora é o desafio final.':(info.partner!=null?`${t.name} trocou de lugar com ${S.teams[info.partner].name}. A equipe continua jogando.`:`Casa ${t.pos}. A equipe continua jogando.`);
+ return {plan,info}}
+async function runPlan(id,wi,plan){
+ for(const st of plan){
+  let ok=true;
+  if(st.type==='say')ok=await say(id,st.text,st.ms);
+  else if(st.type==='walk')ok=await walk(id,st.ti,st.from,st.to);
+  else if(st.type==='swap')ok=await swapAnim(id,st.a,st.b,st.pa,st.pb);
+  if(!ok)return false}
+ return true}
+function rollDie(id,n,cb){
+ const d=$('#die');if(!d)return;let k=0;
+ const setFace=v=>{[...d.children].forEach((e,i)=>e.classList.toggle('on',PIPS[v].includes(i)))};
+ const iv=setInterval(()=>{if(id!==anim||!$('#die')){clearInterval(iv);return}
+  setFace(1+rnd(6));beep(300+k*40,.04,'square',.1);
+  if(++k>10){clearInterval(iv);setFace(n);d.classList.add('roll');d.setAttribute('aria-label','Dado: '+n);beep(900,.15);vib(50);cb()}},70)}
+function finishRoll(info){
+ placePawns();camGlide(pawnXY(S.cur).y);
+ const b=$('#bn');if(b){b.textContent=info.final;b.style.display='block'}
+ $('#df').innerHTML='<button class="btn big" type="button" data-a="next">Continuar</button>';
+ fanfareIf(info)}
+function fanfareIf(info){if(info.ev==='bonus')[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle'),i*90));else if(info.ev==='back')buzzer()}
+ACT.roll=()=>{
+ if(window._rolling)return;window._rolling=true;
+ const wi=window._dice.w,id=anim;
+ const rb=$('#rollbtn');if(rb)rb.disabled=true;
+ $('#df').innerHTML='<button class="btn ghost" type="button" data-a="skipAnim">Pular animação</button>';
+ const n=1+rnd(6);
+ rollDie(id,n,async()=>{
+  const {plan,info}=planMove(wi,n);save();window._info=info;
+  const done=await runPlan(id,wi,plan);window._rolling=false;
+  if(done)finishRoll(info)});
+ };
+ACT.skipAnim=()=>{anim++;window._rolling=false;const info=window._info;
+ if(!info){const n=1+rnd(6);const r=planMove(window._dice.w,n);save();window._info=r.info;const d=$('#die');if(d)[...d.children].forEach((e,i)=>e.classList.toggle('on',PIPS[n].includes(i)));return finishRoll(r.info)}
+ finishRoll(info)};
 
 </script>
 </body>

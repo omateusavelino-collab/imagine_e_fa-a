@@ -13,7 +13,8 @@ Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica
 |---|---|
 | Equipes | De 2 a 6, com cor e nome, e rodízio de quem desenha se os jogadores forem cadastrados |
 | Como jogar | Desenho, mímica ou sorteio entre os dois a cada rodada |
-| Modos | Tabuleiro com dado, Pontos e Cartinha de 5 palavras |
+| Modos | Tabuleiro em mapa, Pontos e Cartinha de 5 palavras |
+| Tabuleiro | Caminho sinuoso da Largada à Chegada em 4 regiões (Praia, Floresta, Montanha e Céu), peões que pulam casa a casa com contagem de passos, câmera que segue quem anda e casas especiais: estrela (todos jogam), bônus (+3), recuo (-3) e troca de lugar |
 | Desenho na tela | Cores, espessura, borracha e desfazer; o desenho aparece junto da resposta no fim da rodada |
 | Palavras | 6 categorias para adultos, 4 para crianças, sem repetir até acabarem, mais palavras próprias |
 | Cronômetro | A cor da equipe esvazia na tela inteira, dá para ver de longe; pausa, tique-taque e contagem 3, 2, 1 |
@@ -23,6 +24,7 @@ Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica
 
 ```
 src/             O jogo (HTML, CSS, JS, palavras e fontes). É aqui que se edita.
+                 app.js = telas e regras, map.js = tabuleiro em mapa, data.js = palavras
 android/base/    Manifesto, classes.dex e resources.arsc do casco Android (WebView)
 android/icons/   Ícones do app (gerados por tools/mkicons.py)
 tools/           Scripts de build, assinatura e ícones
