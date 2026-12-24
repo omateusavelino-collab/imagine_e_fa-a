@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.1
+- A tela de jogo na vertical voltou a mostrar o tabuleiro: um preview do próprio mapa, centrado na equipe da vez, no lugar onde ele ficava antes. Toque no preview (ou em Ampliar) para abrir o tabuleiro em tela cheia, na horizontal.
+- A trilha com as regiões e a posição de cada equipe ficou embaixo do preview. Em telas baixas ela é escondida para dar espaço ao mapa.
+- Na rodada de Todos jogam em telas baixas, o preview é escondido para caber a lista de quem desenha.
+
+## 2.2.0
+- O tabuleiro abre em tela cheia, na horizontal, e ficou bem maior: o caminho corre da esquerda para a direita e as casas ocupam toda a altura da tela. O resto do jogo continua na vertical.
+- Como o app é travado na vertical, a tela do tabuleiro gira 90° e a pessoa vira o celular de lado. Botão Inverter para escolher o lado. Se o aparelho girar de verdade, usa a horizontal real.
+- Ver tudo: mostra o caminho inteiro de uma vez. Seguir volta a acompanhar a equipe. Arrastar move o mapa.
+- A tela de jogo na vertical ganhou uma trilha com a posição de cada equipe e o botão Ver tabuleiro ampliado, que abre o mapa a qualquer momento.
+- Depois de acertar, uma tela na vertical mostra a palavra e o desenho antes de abrir o tabuleiro para jogar o dado.
+- Fechou o app antes de jogar o dado? Ao voltar, a partida pede o dado em vez de pular a jogada.
+- A legenda abre no tabuleiro e gira junto.
+- Partidas salvas na 2.1.0 continuam abrindo.
+
 ## 2.1.0
 - Tabuleiro refeito como mapa de caminho sinuoso, da Largada à Chegada, em quatro regiões (Praia, Floresta, Montanha e Céu).
 - Peões que pulam casa a casa, com a contagem de passos em cima da cabeça. A câmera segue quem anda e dá para rolar o mapa para ver o que vem pela frente.

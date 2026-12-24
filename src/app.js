@@ -41,7 +41,14 @@ const IC={
  quote:'<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>',
  search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
  vol:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 010 6"/>',
- mute:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6M21 9l-4 6"/>'
+ mute:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6M21 9l-4 6"/>',
+ fwd:'<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',
+ rew:'<path d="M19 6l-6 6 6 6M12 6l-6 6 6 6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/>',
+ expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ shrink:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+ rotcw:'<path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/>',
+ map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13"/>'
 };
 const ico=(n,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${(IC[n]||'').replace(/class="f"/g,'fill="currentColor" stroke="none"')}</svg>`;
 
@@ -69,7 +76,7 @@ const sn=n=>String(n).replace(/^equipe\s+/i,'').trim()||String(n);
 const initial=n=>([...String(n).replace(/^equipe\s+/i,'').trim()][0]||'?').toUpperCase();
 const catChip=(k,cls='')=>`<span class="chip ${cls}" style="${ccs(k)}">${ico(CATS[k].i)}</span>`;
 const MODEINFO={
- board:'Tabuleiro com dado. Acertou, a equipe anda e continua jogando.',
+ board:'Mapa horizontal em tela cheia, com quatro regiões e dado. Acertou, o peão anda casa a casa e a equipe continua jogando.',
  points:'Uma palavra por vez. Normal vale 1 ponto, Difícil e Expressões valem 2.',
  card5:'Cada equipe recebe uma cartinha com 5 palavras e tenta acertar o máximo no tempo. 1 ponto por palavra.'};
 
@@ -78,14 +85,14 @@ let S=LS.get('ia_save',null);
 let custom=Object.assign({P:[],O:[],A:[],D:[],L:[],E:[]},LS.get('ia_custom',{}));
 let used=new Set(LS.get('ia_used',[]));
 let lastDrawn=LS.get('ia_last',[]);
-let cfg=Object.assign({teams:[{name:TNAMES[0],color:0,players:''},{name:TNAMES[1],color:1,players:''}],mode:'board',boardLen:40,target:15,time:60,deck:'adulto',skips:1,allPlay:true,canvas:false,sound:true,tick:false,style:'desenho',cats:KEYS.slice()},LS.get('ia_cfg',{}));
+let cfg=Object.assign({teams:[{name:TNAMES[0],color:0,players:''},{name:TNAMES[1],color:1,players:''}],mode:'board',boardLen:40,target:15,time:60,deck:'adulto',skips:1,allPlay:true,events:true,rot:1,canvas:false,sound:true,tick:false,style:'desenho',cats:KEYS.slice()},LS.get('ia_cfg',{}));
 cfg.teams.forEach(t=>t.color=colorIdx(t.color));
 if(S){S.teams.forEach(t=>t.color=colorIdx(t.color));if(S.cfg)S.cfg.teams.forEach(t=>t.color=colorIdx(t.color))}
 if(!KEYS.every(k=>Array.isArray(custom[k])))KEYS.forEach(k=>{if(!Array.isArray(custom[k]))custom[k]=[]});
 const save=()=>{if(S)LS.set('ia_save',S);else{try{localStorage.removeItem('ia_save')}catch(e){}}LS.set('ia_cfg',cfg)};
 const saveUsed=()=>{LS.set('ia_used',[...used]);LS.set('ia_last',lastDrawn)};
 addEventListener('pagehide',()=>{saveUsed();save()});
-let timerH=null,actx=null,T0=null,SCR='home',undoSnap=null,PICS={},WL=null,cvState=null;
+let anim=0,timerH=null,actx=null,T0=null,SCR='home',undoSnap=null,PICS={},WL=null,cvState=null;
 const app=$('#app');
 
 /* ========= som, vibração, tela acesa ========= */
@@ -114,17 +121,17 @@ const randCat=()=>{const cs=activeCats(S?S.cfg:cfg);return cs[rnd(cs.length)]};
 
 /* ========= camadas: tela, folha, aviso ========= */
 function show(name,inner,o={}){
- SCR=name;$$('.confetti').forEach(e=>e.remove());
+ SCR=name;anim++;window._rolling=false;window._land=null;MS.tok++;$$('.confetti').forEach(e=>e.remove());
  if(o.keep&&$('#scr')){const s=$('#scr');s.innerHTML=inner;return s}
  app.innerHTML=`<div class="screen ${o.cls||''}${o.back?' back':''}" ${o.style?`style="${o.style}"`:''} id="scr" tabindex="-1">${inner}</div>`;
  const s=$('#scr');try{s.focus({preventScroll:true})}catch(e){}return s}
 function toast(t,undo){const o=$('#toast');o.innerHTML=`<span>${esc(t)}</span>`+(undo?'<button type="button" class="link" id="tu" style="color:inherit">Desfazer</button>':'');o.classList.add('show');clearTimeout(o._h);o._h=setTimeout(()=>o.classList.remove('show'),2600);if(undo)$('#tu').onclick=()=>{undo();o.classList.remove('show')}}
 function modal(html,btns,noBack){
- const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}<div class="row wrap" id="mb"></div></div>`;m.classList.remove('hidden');m.dataset.noback=noBack?'1':'';
+ const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}<div class="row wrap" id="mb"></div></div>`;m.classList.remove('hidden');m.dataset.noback=noBack?'1':'';if(window.landModal)landModal(m);
  const box=m.querySelector('#mb');
  btns.forEach(([t,cls,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'');b.textContent=t;b.style.flex=btns.length>2?'1 1 45%':'1';b.onclick=()=>{closeModal();fn&&fn()};box.appendChild(b)});
  return m}
-function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML='';m.dataset.noback=''}
+function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML='';m.dataset.noback='';if(window.landModalReset)landModalReset(m)}
 const modalOpen=()=>!$('#modal').classList.contains('hidden');
 const topbar=(t,o={})=>`<div class="top">${o.left===null?'':`<button class="iconbtn" type="button" data-a="back" aria-label="Voltar">${ico('back')}</button>`}<h2>${t}</h2>${o.right?`<div class="side">${o.right}</div>`:''}</div>`;
 const ACT={};
@@ -208,7 +215,7 @@ function setup(back){
    <div class="label"><span>Baralho</span></div>${segHTML('deck',[['adulto','Adulto'],['misto','Misto'],['infantil','Infantil']],cfg.deck)}
    <div class="label"><span>${cfg.mode==='card5'?'Trocas de cartinha por vez':'Pulos por rodada'}</span></div>${segHTML('skips',[[0,'0'],[1,'1'],[2,'2'],[3,'3']],cfg.skips)}
    ${cfg.style!=='mimica'?`<div class="label"><span>Onde desenhar</span></div>${segHTML('canvas',[['false','No papel'],['true','Na tela']],cfg.canvas)}`:''}
-   ${cfg.mode==='board'?`<div class="label"><span>Casas com estrela: todos jogam</span></div>${segHTML('allPlay',[['true','Sim'],['false','Não']],cfg.allPlay)}`:''}
+   ${cfg.mode==='board'?`<div class="label"><span>Casas com estrela: todos jogam</span></div>${segHTML('allPlay',[['true','Sim'],['false','Não']],cfg.allPlay)}<div class="label"><span>Casas especiais: bônus, recuo e troca</span></div>${segHTML('events',[['true','Sim'],['false','Não']],cfg.events)}`:''}
    <div class="label"><span>Sons</span></div>${segHTML('sound',[['true','Ligados'],['false','Desligados']],cfg.sound)}
    <div class="label"><span>Tique-taque no cronômetro</span></div>${segHTML('tick',[['true','Ligado'],['false','Desligado']],cfg.tick)}
   </div></details>
@@ -223,26 +230,25 @@ ACT.cat=k=>{const c=cfg.cats;const i=c.indexOf(k);if(i>=0){if(c.filter(x=>catsAv
 ACT.startGame=()=>{cfg.teams.forEach((t,i)=>{if(!t.name.trim())t.name=TNAMES[t.color]});startGame()};
 
 /* ========= montagem da partida ========= */
-function makeBoard(n,cats,ap){
+function makeBoard(n,cats,ap,ev){
  const b=[{k:'S',ap:true}];let seq=[];
  for(let i=1;i<n-1;i++){if(!seq.length)seq=shuffle(cats.slice());b.push({k:seq.pop(),ap:ap&&i%6===0})}
- b.push({k:'F',ap:false});return b}
+ b.push({k:'F',ap:false});
+ if(ev){let types=[],i=3+rnd(2);
+  while(i<n-3){const q=b[i];
+   if(q.ap||b[i-1].ap||b[i+1].ap){i++;continue}
+   if(!types.length)types=shuffle(['bonus','back','swap']);
+   q.ev=types.pop();i+=5+rnd(3)}}
+ return b}
 function startGame(){
  const c=JSON.parse(JSON.stringify(cfg));c.cats=activeCats(c);
  S={cfg:c,teams:c.teams.map(t=>({name:t.name,color:t.color,players:String(t.players||'').split(',').map(s=>s.trim()).filter(Boolean),pi:0,pos:0,score:0,hits:0,miss:0})),
-  log:[],cur:0,board:c.mode==='board'?makeBoard(c.boardLen,c.cats,c.allPlay):null,round:1,turns:0,winner:null,firstAP:c.mode==='board'};
+  log:[],cur:0,board:c.mode==='board'?makeBoard(c.boardLen,c.cats,c.allPlay,c.events):null,round:1,turns:0,winner:null,firstAP:c.mode==='board'};
  PICS={};save();turnScreen()}
 const drawerName=t=>t.players.length?t.players[t.pi%t.players.length]:null;
 const nextDrawer=t=>{t.pi++};
 const how=()=>MODES[(S.pending&&S.pending.how)||'desenho'];
 function scoreHTML(){return `<div class="score ${S.teams.length<=3?'c1':''}">${S.teams.map((t,i)=>`<div class="sc ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><span class="chip" style="${tcs(t)}">${esc(initial(t.name))}</span><span class="nm">${esc(sn(t.name))}</span><span class="pt">${S.board?t.pos+'/'+(S.board.length-1):t.score+'/'+S.cfg.target}</span></div>`).join('')}</div>`}
-function boardHTML(){
- if(!S.board)return '';const n=S.board.length,cols=8;
- return `<div class="board" role="img" aria-label="Tabuleiro, ${n-1} casas">${S.board.map((q,i)=>{
-  const r=Math.floor(i/cols),c=i%cols,col=r%2?cols-1-c:c;
-  const pw=S.teams.map((t,ti)=>t.pos===i?`<i class="pawn ${ti===S.cur?'cur':''}" style="${tcs(t)}"></i>`:'').join('');
-  const edge=q.k==='S'||q.k==='F';
-  return `<div class="sq ${edge?'edge':''}" style="grid-column:${col+1};grid-row:${r+1};${edge?'':ccs(q.k)}">${q.k==='S'?ico('play','fill'):q.k==='F'?ico('flag'):ico(CATS[q.k].i)}${q.ap&&q.k!=='S'?`<svg class="ico fill ap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>`:''}<div class="pw">${pw}</div></div>`}).join('')}</div>`}
 function currentSquare(){
  const t=S.teams[S.cur];if(!S.board)return {k:randCat(),ap:false};
  if(S.firstAP)return {k:randCat(),ap:true,first:true};
@@ -255,6 +261,7 @@ function currentSquare(){
 const stripesCss=()=>`background:linear-gradient(90deg,${S.teams.map((x,i)=>`var(--t${x.color}) ${(i*100/S.teams.length).toFixed(2)}% ${((i+1)*100/S.teams.length).toFixed(2)}%`).join(',')})`;
 function turnScreen(){
  stopTimer();closeModal();if(!S)return home();if(S.winner!=null)return winScreen();
+ if(S.board&&S.roll!=null&&S.teams[S.roll])return dice(null,S.roll,null);
  const t=S.teams[S.cur],c5=S.cfg.mode==='card5';
  if(!S.pending){const sq=currentSquare(),st=S.cfg.style||'desenho';
   S.pending={k:sq.k,ap:c5?false:sq.ap,final:!!sq.final,first:!!sq.first,skips:S.cfg.skips,word:null,words:c5?[]:null,how:st==='sorteio'?(rnd(2)?'desenho':'mimica'):st};save()}
@@ -266,9 +273,10 @@ function turnScreen(){
  show('game',`<div class="head"><div class="bar"><button class="iconbtn" type="button" data-a="menu" aria-label="Menu">${ico('menu')}</button><span class="pill">Rodada ${S.round}</span><span class="pill dk">${ico(M.i,'sm')}${M.n}</span></div>
   ${who}
   <div class="row wrap" style="gap:var(--s2)">${p.final?`<span class="pill dk">${ico('flag','sm')}Desafio final: acertem para vencer</span>`:''}${p.words?`<span class="pill">${ico('cards','sm')}Cartinha com 5 palavras</span>`:`<span class="pill" style="flex:none"><span class="chip" style="${ccs(p.k)};width:24px;height:24px;border-radius:7px">${ico(CATS[p.k].i,'sm')}</span>${CATS[p.k].n}</span>`}</div></div>
-  <div class="lower"><div class="body">${scoreHTML()}${boardHTML()}</div>
+  <div class="lower ${p.ap?'ap':''}">${S.board?stripHTML()+previewHTML()+`<div class="trailwrap">${trailHTML()}</div>`:`<div class="body">${scoreHTML()}</div>`}
   <div class="foot"><button class="btn big" type="button" data-a="secret">Pegar a ${p.words?'cartinha':'carta'}</button><p class="hint" style="text-align:center">Só ${p.ap?'quem vai '+(p.how==='mimica'?'fazer mímica':'desenhar'):'o '+M.who.toLowerCase()} pode olhar.</p></div></div>`,
   {cls:'flood',style:p.ap?stripes+';--on:var(--ink)':tcs(t)});
+ if(S.board)previewInit(S.cur);
 }
 ACT.secret=()=>secret();
 ACT.menu=()=>modal(`<h3>Menu</h3>`,[['Voltar','alt',null],['Palavras da partida ('+((S&&S.log)||[]).length+')','alt',()=>history(turnScreen)],['Regras','alt',()=>rules(turnScreen)],['Início','alt',()=>home()],['Encerrar partida','bad',()=>modal('<h3>Encerrar a partida?</h3><p>O progresso desta partida será perdido.</p>',[['Não','alt',null],['Sim, encerrar','bad',()=>{S=null;save();home()}]])]]);
@@ -361,7 +369,7 @@ function resolve(w){
   if(p.final){S.winner=w;save();return winScreen()}
   S.cur=w;S.firstAP=false;
   if(!S.board){const pts=(p.k==='D'||p.k==='E')?2:1;t.score+=pts;if(t.score>=S.cfg.target){S.winner=w;save();return winScreen()}advance();save();return reveal(p,w,true,pic)}
-  save();return dice(p,w,pic)}
+  S.roll=w;save();return dice(p,w,pic)}
  if(!p.ap)S.teams[S.cur].miss++;
  if(S.firstAP)S.firstAP=false;
  advance();save();reveal(p,-1,false,pic)}
@@ -382,19 +390,14 @@ ACT.next=()=>turnScreen();
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=n=>`<div class="die" id="die" role="img" aria-label="${n?'Dado: '+n:'Dado'}">${Array.from({length:9},(_,i)=>`<i class="${n&&PIPS[n].includes(i)?'on':''}"></i>`).join('')}</div>`;
 function dice(p,w,pic){
- const t=S.teams[w];
+ const t=S.teams[w];window._dice={w};window._info=null;window._rolling=false;
  show('game',`<div class="body" style="padding-top:var(--s5)">
-  <div class="verdict" style="${tcs(t)}"><p class="h2">${esc(t.name)} acertou</p><p style="font-weight:700">Agora jogue o dado.</p></div>
-  <div class="wordbox"><span class="small muted">A palavra era</span><div class="w">${esc(p.word)}</div></div>
-  ${picHTML(pic)}${undoBtn()}${dieHTML(0)}<div id="after"></div></div>
-  <div class="foot" id="df"><button class="btn big" type="button" data-a="roll">Jogar o dado</button></div>`);
- window._dice={w}}
-ACT.roll=()=>{
- const t=S.teams[window._dice.w],d=$('#die'),n=1+rnd(6);let k=0;$('#df button').disabled=true;const u=$('[data-a=undo]');if(u)u.remove();
- const setFace=v=>{[...d.children].forEach((e,i)=>e.classList.toggle('on',PIPS[v].includes(i)))};
- const iv=setInterval(()=>{setFace(1+rnd(6));beep(300+k*40,.04,'square',.1);if(++k>10){clearInterval(iv);setFace(n);d.classList.add('roll');beep(900,.15);vib(50);
-  t.pos=Math.min(S.board.length-1,t.pos+n);save();
-  setTimeout(()=>{const fin=t.pos===S.board.length-1;$('#after').innerHTML=`<p class="lead" style="text-align:center;font-weight:700;margin:0 auto">${fin?'Chegou ao fim. Agora o desafio final.':'Avançou '+n+' casa'+(n>1?'s':'')+'. A equipe continua jogando.'}</p>${boardHTML()}`;$('#df').innerHTML='<button class="btn big" type="button" data-a="next">Continuar</button>';const b=$('#scr .body');if(b)b.scrollTop=b.scrollHeight},500)}},70)};
+  <div class="verdict" style="${tcs(t)}"><p class="h2">${p?'Acertou!':'Falta jogar o dado'}</p><p style="font-weight:700">${esc(t.name)} joga o dado no tabuleiro</p></div>
+  ${p?`<div class="wordbox"><span class="small muted">A palavra era</span><div class="w">${esc(p.word)}</div></div>`:''}
+  ${picHTML(pic)}
+  <div class="turnhint">${ico('rotcw')}<span>O tabuleiro abre em tela cheia, na horizontal. Vire o celular de lado.</span></div>
+  ${p?undoBtn():''}</div>
+  <div class="foot"><button class="btn big" type="button" data-a="openBoard">${ico('map')}Abrir o tabuleiro</button></div>`,{cls:'flood',style:tcs(t)})}
 
 /* ---- cartinha: rodada ---- */
 function play5(){
@@ -461,7 +464,9 @@ function rules(back){
  const sec=(h,html)=>`<div class="rsec"><h3 class="h2">${h}</h3>${html}</div>`;
  show(back===home?'rules':'rules2',`${topbar('Regras')}<div class="body">
   ${sec('Objetivo','<p>Sua equipe adivinha palavras pelo desenho ou pela mímica. No Tabuleiro vence quem chegar ao fim e acertar o desafio final. Em Pontos e Cartinha 5, vence quem chegar primeiro à pontuação escolhida.</p>')}
-  ${sec('A vez, no Tabuleiro','<ul><li>Quem desenha (ou faz mímica) pega a carta da categoria da casa e olha sozinho.</li><li>Toque em começar. Depois da contagem 3, 2, 1 o tempo corre e a equipe chuta em voz alta.</li><li>Acertou: a equipe joga o dado, anda e continua jogando com outra pessoa.</li><li>Errou ou o tempo acabou: a vez passa. A próxima equipe joga a categoria da casa onde está.</li><li>Com os jogadores cadastrados, o app faz o rodízio de quem desenha.</li></ul>')}
+  ${sec('A vez, no Tabuleiro','<ul><li>Quem desenha (ou faz mímica) pega a carta da categoria da casa e olha sozinho.</li><li>Toque em começar. Depois da contagem 3, 2, 1 o tempo corre e a equipe chuta em voz alta.</li><li>Acertou: o tabuleiro abre em tela cheia, na horizontal. Vire o celular de lado, jogue o dado e o peão pula casa a casa. Depois a equipe continua jogando, com outra pessoa.</li><li>Errou ou o tempo acabou: a vez passa. A próxima equipe joga a categoria da casa onde está.</li><li>Com os jogadores cadastrados, o app faz o rodízio de quem desenha.</li></ul>')}
+  ${sec('O mapa','<p>O caminho corre da esquerda para a direita, da Largada até a Chegada, passando por Praia, Floresta, Montanha e Céu. A cor de cada casa é a categoria da palavra. Na tela de jogo há uma trilha com a posição de cada equipe e o botão Ver tabuleiro ampliado. No mapa, arraste para ver o que vem pela frente, toque em Ver tudo para enxergar o caminho inteiro e no botão de mira para voltar à sua equipe. Se o celular ficar de ponta-cabeça, toque em Inverter.</p>')}
+  ${sec('Casas especiais','<ul><li><b>Estrela:</b> todos jogam a mesma palavra. Quem acertar primeiro anda.</li><li><b>Bônus:</b> avança mais 3 casas.</li><li><b>Recuo:</b> volta 3 casas.</li><li><b>Troca:</b> troca de lugar com outra equipe, sorteada. Quem já está na Chegada não entra no sorteio.</li></ul><p class=\"hint\">As casas de bônus, recuo e troca só valem uma vez por jogada: quem anda por causa delas não ativa outra casa especial. Dá para desligar em Mais opções.</p>')}
   ${sec('Cartinha 5','<p>A equipe da vez recebe 5 palavras de categorias variadas e tenta acertar o máximo no tempo, em qualquer ordem. Cada palavra vale 1 ponto. Acertando as 5, a vez termina na hora.</p>')}
   ${sec('Todos jogam','<p>Na abertura do Tabuleiro e nas casas com estrela, uma pessoa de cada equipe joga a mesma palavra ao mesmo tempo. Quem acertar primeiro joga o dado e assume a vez.</p>')}
   ${sec('No desenho','<p><b>Proibido:</b> falar, fazer gestos ou mímica, escrever letras ou números, marcar a quantidade de letras.</p><p><b>Vale:</b> dividir a palavra em partes ou sílabas, desenhar coisas com som parecido e combinar vários desenhos.</p>')}
@@ -496,6 +501,7 @@ function onBack(){
  if($('.count'))return true;
  if(modalOpen()){const m=$('#modal');if(m.dataset.noback)return true;const b=m.querySelector('#mb button');if(b)b.click();else closeModal();return true}
  if(SCR==='play'){pauseClock();return true}
+ if(SCR==='board'){if(MS.mode==='view')turnScreen();return true}
  if(SCR==='hist'){window._hback&&window._hback();return true}
  if(SCR==='rules2'){window._rback&&window._rback();return true}
  if(SCR==='setup'){save();home();return true}
@@ -505,4 +511,3 @@ function onBack(){
  home();return true}
 ACT.back=()=>onBack();
 window.onAndroidBack=onBack;window.__back=onBack;
-home();
