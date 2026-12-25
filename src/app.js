@@ -77,6 +77,7 @@ const initial=n=>([...String(n).replace(/^equipe\s+/i,'').trim()][0]||'?').toUpp
 const catChip=(k,cls='')=>`<span class="chip ${cls}" style="${ccs(k)}">${ico(CATS[k].i)}</span>`;
 const MODEINFO={
  board:'Mapa horizontal em tela cheia, com quatro regiões e dado. Acertou, o peão anda casa a casa e a equipe continua jogando.',
+ island:'Uma ilha em 2,5D com um vulcão no meio. Todos andam a cada rodada, ganham moedas, compram itens e disputam o troféu. Os acertos na Cartinha viram moedas.',
  points:'Uma palavra por vez. Normal vale 1 ponto, Difícil e Expressões valem 2.',
  card5:'Cada equipe recebe uma cartinha com 5 palavras e tenta acertar o máximo no tempo. 1 ponto por palavra.'};
 
@@ -85,7 +86,7 @@ let S=LS.get('ia_save',null);
 let custom=Object.assign({P:[],O:[],A:[],D:[],L:[],E:[]},LS.get('ia_custom',{}));
 let used=new Set(LS.get('ia_used',[]));
 let lastDrawn=LS.get('ia_last',[]);
-let cfg=Object.assign({teams:[{name:TNAMES[0],color:0,players:''},{name:TNAMES[1],color:1,players:''}],mode:'board',boardLen:40,target:15,time:60,deck:'adulto',skips:1,allPlay:true,events:true,rot:1,canvas:false,sound:true,tick:false,style:'desenho',cats:KEYS.slice()},LS.get('ia_cfg',{}));
+let cfg=Object.assign({teams:[{name:TNAMES[0],color:0,players:''},{name:TNAMES[1],color:1,players:''}],mode:'board',boardLen:40,target:15,time:60,deck:'adulto',skips:1,allPlay:true,events:true,rot:1,rounds:6,shop:true,volcano:true,canvas:false,sound:true,tick:false,style:'desenho',cats:KEYS.slice()},LS.get('ia_cfg',{}));
 cfg.teams.forEach(t=>t.color=colorIdx(t.color));
 if(S){S.teams.forEach(t=>t.color=colorIdx(t.color));if(S.cfg)S.cfg.teams.forEach(t=>t.color=colorIdx(t.color))}
 if(!KEYS.every(k=>Array.isArray(custom[k])))KEYS.forEach(k=>{if(!Array.isArray(custom[k]))custom[k]=[]});
@@ -173,7 +174,7 @@ function home(back){
    <p class="hint">${total} palavras para adultos e ${kids} para crianças, sem repetir até acabarem.</p>
   </div>
   <div class="acts">
-   ${open?`<div class="resume"><b>Partida em andamento</b><div class="mini">${S.teams.map(t=>`<span><i class="dot" style="${tcs(t)}"></i>${esc(t.name)} ${S.board?t.pos+'/'+(S.board.length-1):t.score+'/'+S.cfg.target}</span>`).join('')}</div><button class="btn" type="button" data-a="cont">Continuar partida</button></div>`:''}
+   ${open?`<div class="resume"><b>Partida em andamento</b><div class="mini">${S.teams.map(t=>`<span><i class="dot" style="${tcs(t)}"></i>${esc(t.name)} ${S.isl?t.coins+' moedas, '+t.trophies+(t.trophies===1?' troféu':' troféus'):S.board?t.pos+'/'+(S.board.length-1):t.score+'/'+S.cfg.target}</span>`).join('')}</div><button class="btn" type="button" data-a="cont">Continuar partida</button></div>`:''}
    <button class="btn big ${open?'ghost':''}" type="button" data-a="setup">Novo jogo</button>
    <div class="row"><button class="btn ghost" type="button" data-a="rules">Regras</button><button class="btn ghost" type="button" data-a="bank">Palavras</button></div>
   </div></div>`,{back});
@@ -185,7 +186,7 @@ ACT.bank=()=>bank();
 
 /* ========= novo jogo ========= */
 const segHTML=(k,opts,val)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button type="button" class="${String(v)===String(val)?'on':''}" data-a="seg" data-k="${k}" data-v="${v}" aria-pressed="${String(v)===String(val)}">${t}</button>`).join('')}</div>`;
-const NUMK=['boardLen','target','time','skips'];
+const NUMK=['boardLen','target','time','skips','rounds'];
 ACT.seg=(v,el)=>{const k=el.dataset.k;cfg[k]=NUMK.includes(k)?+v:(v==='true'?true:v==='false'?false:v);if(k==='tick'&&cfg.tick)beep(1500,.035,'square',.07);
  if(k==='mode'){if(cfg.mode==='card5'&&![15,25,35,50].includes(cfg.target))cfg.target=25;if(cfg.mode==='points'&&![10,15,20,30].includes(cfg.target))cfg.target=15}
  save();setup()};
@@ -204,17 +205,18 @@ function setup(back){
   <div class="sec"><div class="label"><span>Como jogar</span></div>
    <div class="tiles">${tile('style','desenho','pencil','Desenho')}${tile('style','mimica','hand','Mímica')}${tile('style','sorteio','dice','Sorteio')}</div><p class="hint">${styleHint}</p></div>
   <div class="sec"><div class="label"><span>Modo de jogo</span></div>
-   <div class="tiles">${tile('mode','board','flag','Tabuleiro')}${tile('mode','points','star','Pontos')}${tile('mode','card5','cards','Cartinha 5')}</div><p class="hint">${MODEINFO[cfg.mode]}</p>
-   <div class="label"><span>${cfg.mode==='board'?'Tamanho do tabuleiro':'Pontos para vencer'}</span></div>
-   ${cfg.mode==='board'?segHTML('boardLen',[[24,'Curto'],[40,'Médio'],[56,'Longo']],cfg.boardLen):segHTML('target',cfg.mode==='card5'?[[15,'15'],[25,'25'],[35,'35'],[50,'50']]:[[10,'10'],[15,'15'],[20,'20'],[30,'30']],cfg.target)}
+   <div class="tiles two">${tile('mode','board','flag','Tabuleiro')}${tile('mode','island','island','Ilha')}${tile('mode','points','star','Pontos')}${tile('mode','card5','cards','Cartinha 5')}</div><p class="hint">${MODEINFO[cfg.mode]}</p>
+   <div class="label"><span>${cfg.mode==='board'?'Tamanho do tabuleiro':cfg.mode==='island'?'Rodadas':'Pontos para vencer'}</span></div>
+   ${cfg.mode==='board'?segHTML('boardLen',[[24,'Curto'],[40,'Médio'],[56,'Longo']],cfg.boardLen):cfg.mode==='island'?segHTML('rounds',[[4,'4'],[6,'6'],[8,'8']],cfg.rounds):segHTML('target',cfg.mode==='card5'?[[15,'15'],[25,'25'],[35,'35'],[50,'50']]:[[10,'10'],[15,'15'],[20,'20'],[30,'30']],cfg.target)}
    <div class="label"><span>Tempo por rodada</span></div>${segHTML('time',[[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']],cfg.time)}
   </div>
   <div class="sec"><div class="label"><span>Categorias</span>${cfg.deck==='infantil'?'<span>Infantil usa 4</span>':''}</div>
    <div class="cats">${KEYS.map(k=>`<button type="button" class="cat ${cfg.cats.includes(k)&&av.includes(k)?'on':''}" style="${ccs(k)}" data-a="cat" data-v="${k}" aria-pressed="${cfg.cats.includes(k)}" ${av.includes(k)?'':'disabled'}><span class="chip">${ico(CATS[k].i,'sm')}</span>${CATS[k].s}</button>`).join('')}</div></div>
   <details class="adv" id="adv" ${advOpen?'open':''}><summary>Mais opções${ico('down')}</summary><div class="in">
    <div class="label"><span>Baralho</span></div>${segHTML('deck',[['adulto','Adulto'],['misto','Misto'],['infantil','Infantil']],cfg.deck)}
-   <div class="label"><span>${cfg.mode==='card5'?'Trocas de cartinha por vez':'Pulos por rodada'}</span></div>${segHTML('skips',[[0,'0'],[1,'1'],[2,'2'],[3,'3']],cfg.skips)}
+   <div class="label"><span>${cfg.mode==='card5'||cfg.mode==='island'?'Trocas de cartinha por vez':'Pulos por rodada'}</span></div>${segHTML('skips',[[0,'0'],[1,'1'],[2,'2'],[3,'3']],cfg.skips)}
    ${cfg.style!=='mimica'?`<div class="label"><span>Onde desenhar</span></div>${segHTML('canvas',[['false','No papel'],['true','Na tela']],cfg.canvas)}`:''}
+   ${cfg.mode==='island'?`<div class="label"><span>Lojinha e itens</span></div>${segHTML('shop',[['true','Sim'],['false','Não']],cfg.shop)}<div class="label"><span>Evento do vulcão (lava mais cara)</span></div>${segHTML('volcano',[['true','Sim'],['false','Não']],cfg.volcano)}`:''}
    ${cfg.mode==='board'?`<div class="label"><span>Casas com estrela: todos jogam</span></div>${segHTML('allPlay',[['true','Sim'],['false','Não']],cfg.allPlay)}<div class="label"><span>Casas especiais: bônus, recuo e troca</span></div>${segHTML('events',[['true','Sim'],['false','Não']],cfg.events)}`:''}
    <div class="label"><span>Sons</span></div>${segHTML('sound',[['true','Ligados'],['false','Desligados']],cfg.sound)}
    <div class="label"><span>Tique-taque no cronômetro</span></div>${segHTML('tick',[['true','Ligado'],['false','Desligado']],cfg.tick)}
@@ -242,13 +244,14 @@ function makeBoard(n,cats,ap,ev){
  return b}
 function startGame(){
  const c=JSON.parse(JSON.stringify(cfg));c.cats=activeCats(c);
+ if(c.mode==='island')return islStart(c);
  S={cfg:c,teams:c.teams.map(t=>({name:t.name,color:t.color,players:String(t.players||'').split(',').map(s=>s.trim()).filter(Boolean),pi:0,pos:0,score:0,hits:0,miss:0})),
   log:[],cur:0,board:c.mode==='board'?makeBoard(c.boardLen,c.cats,c.allPlay,c.events):null,round:1,turns:0,winner:null,firstAP:c.mode==='board'};
  PICS={};save();turnScreen()}
 const drawerName=t=>t.players.length?t.players[t.pi%t.players.length]:null;
 const nextDrawer=t=>{t.pi++};
 const how=()=>MODES[(S.pending&&S.pending.how)||'desenho'];
-function scoreHTML(){return `<div class="score ${S.teams.length<=3?'c1':''}">${S.teams.map((t,i)=>`<div class="sc ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><span class="chip" style="${tcs(t)}">${esc(initial(t.name))}</span><span class="nm">${esc(sn(t.name))}</span><span class="pt">${S.board?t.pos+'/'+(S.board.length-1):t.score+'/'+S.cfg.target}</span></div>`).join('')}</div>`}
+function scoreHTML(){return `<div class="score ${S.teams.length<=3?'c1':''}">${S.teams.map((t,i)=>`<div class="sc ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><span class="chip" style="${tcs(t)}">${esc(initial(t.name))}</span><span class="nm">${esc(sn(t.name))}</span><span class="pt">${S.isl?ico('coin','sm')+t.coins+' '+ico('trophy','sm')+t.trophies:S.board?t.pos+'/'+(S.board.length-1):t.score+'/'+S.cfg.target}</span></div>`).join('')}</div>`}
 function currentSquare(){
  const t=S.teams[S.cur];if(!S.board)return {k:randCat(),ap:false};
  if(S.firstAP)return {k:randCat(),ap:true,first:true};
@@ -261,8 +264,10 @@ function currentSquare(){
 const stripesCss=()=>`background:linear-gradient(90deg,${S.teams.map((x,i)=>`var(--t${x.color}) ${(i*100/S.teams.length).toFixed(2)}% ${((i+1)*100/S.teams.length).toFixed(2)}%`).join(',')})`;
 function turnScreen(){
  stopTimer();closeModal();if(!S)return home();if(S.winner!=null)return winScreen();
+ if(S.isl&&S.isl.phase!=='play')return islResume();
  if(S.board&&S.roll!=null&&S.teams[S.roll])return dice(null,S.roll,null);
- const t=S.teams[S.cur],c5=S.cfg.mode==='card5';
+ const t=S.teams[S.cur],c5=S.cfg.mode==='card5'||!!S.isl;
+ if(!S.pending&&S.isl){S.pending=islPending();save()}
  if(!S.pending){const sq=currentSquare(),st=S.cfg.style||'desenho';
   S.pending={k:sq.k,ap:c5?false:sq.ap,final:!!sq.final,first:!!sq.first,skips:S.cfg.skips,word:null,words:c5?[]:null,how:st==='sorteio'?(rnd(2)?'desenho':'mimica'):st};save()}
  const p=S.pending,dn=drawerName(t),M=how();
@@ -272,7 +277,7 @@ function turnScreen(){
   :`<p class="pass">Passe o celular para</p><h1 class="h1 who">${esc(dn||t.name)}</h1><p class="pass">${dn?esc(t.name)+', ':''}${M.who} da vez</p>`;
  show('game',`<div class="head"><div class="bar"><button class="iconbtn" type="button" data-a="menu" aria-label="Menu">${ico('menu')}</button><span class="pill">Rodada ${S.round}</span><span class="pill dk">${ico(M.i,'sm')}${M.n}</span></div>
   ${who}
-  <div class="row wrap" style="gap:var(--s2)">${p.final?`<span class="pill dk">${ico('flag','sm')}Desafio final: acertem para vencer</span>`:''}${p.words?`<span class="pill">${ico('cards','sm')}Cartinha com 5 palavras</span>`:`<span class="pill" style="flex:none"><span class="chip" style="${ccs(p.k)};width:24px;height:24px;border-radius:7px">${ico(CATS[p.k].i,'sm')}</span>${CATS[p.k].n}</span>`}</div></div>
+  <div class="row wrap" style="gap:var(--s2)">${p.final?`<span class="pill dk">${ico('flag','sm')}Desafio final: acertem para vencer</span>`:''}${p.words?`<span class="pill">${ico('cards','sm')}Cartinha com 5 palavras</span>`:`<span class="pill" style="flex:none"><span class="chip" style="${ccs(p.k)};width:24px;height:24px;border-radius:7px">${ico(CATS[p.k].i,'sm')}</span>${CATS[p.k].n}</span>`}</div>${p.curse?`<div class="cursebar">${ico('spiral','sm')}<span><b>Praga!</b> ${esc(p.curse)}</span></div>`:''}${p.bonusT?`<div class="cursebar ok">${ico('hourglass','sm')}<span><b>Ampulheta:</b> +${p.bonusT} segundos</span></div>`:''}</div>
   <div class="lower ${p.ap?'ap':''}">${S.board?stripHTML()+previewHTML()+`<div class="trailwrap">${trailHTML()}</div>`:`<div class="body">${scoreHTML()}</div>`}
   <div class="foot"><button class="btn big" type="button" data-a="secret">Pegar a ${p.words?'cartinha':'carta'}</button><p class="hint" style="text-align:center">Só ${p.ap?'quem vai '+(p.how==='mimica'?'fazer mímica':'desenhar'):'o '+M.who.toLowerCase()} pode olhar.</p></div></div>`,
   {cls:'flood',style:p.ap?stripes+';--on:var(--ink)':tcs(t)});
@@ -316,7 +321,7 @@ function secret5(){
   <div class="card" id="hold" role="button" tabindex="0" aria-label="Segure para ver as 5 palavras. Solte para esconder." style="--c:var(--ink);--on:var(--paper);max-height:none">
    <div class="band">${ico('cards')}<span>Cartinha de 5 palavras</span></div>
    <div class="stage" style="min-height:300px"><div class="word" style="justify-content:flex-start;padding:var(--s3)" aria-live="polite"></div><div class="cover">${ico('eye')}Segure para ver</div></div></div>
-  <div class="rules2"><p class="yes">${ico('check')}<span>Faça as 5 em qualquer ordem. A cada acerto, toque na palavra para marcar o ponto.</span></p><p class="no">${ico('close')}<span>${M.no}</span></p></div>
+  <div class="rules2">${p.curse?`<p class="no">${ico('spiral')}<span><b>Praga!</b> ${esc(p.curse)}</span></p>`:''}<p class="yes">${ico('check')}<span>Faça as 5 em qualquer ordem. A cada acerto, toque na palavra para marcar o ponto.${S.isl?' Cada acerto vale 2 moedas.':''}</span></p><p class="no">${ico('close')}<span>${M.no}</span></p></div>
  </div>
  <div class="foot"><button class="btn big" type="button" data-a="goCount">${M.go}</button>
   <button class="btn ghost" type="button" data-a="swapWord" ${p.skips>0?'':'disabled'}>${ico('swap','sm')}Trocar cartinha (${p.skips})</button></div>`);
@@ -401,8 +406,9 @@ function dice(p,w,pic){
 
 /* ---- cartinha: rodada ---- */
 function play5(){
- const p=S.pending,T=S.cfg.time,M=how(),t=S.teams[S.cur];
+ const p=S.pending,T=S.cfg.time+(p.bonusT||0),M=how(),t=S.teams[S.cur];
  show('play',`<div class="top" style="min-height:60px"><span class="chip" style="${tcs(t)}">${esc(initial(t.name))}</span><div style="flex:1;min-width:0"><div class="small muted">${esc(t.name)}, ${M.n}</div><div class="h2"><span id="pts">0</span> de 5</div></div><button class="iconbtn solid" type="button" data-a="pause" aria-label="Pausar">${ico('pause')}</button></div>
+ ${p.curse?`<div class="cursebar" style="margin:0 var(--s4) var(--s2)">${ico('spiral','sm')}<span><b>Praga!</b> ${esc(p.curse)}</span></div>`:''}
  <div class="clock" id="clk" style="${tcs(t)};flex:none;min-height:0;padding:var(--s4) 0;flex-direction:row;gap:var(--s4)"><div class="fill" id="fill"></div><div class="plate" style="min-width:0;padding:var(--s2) var(--s5)"><div class="num" id="tm" role="timer" style="font-size:56px">${T}</div></div></div>
  <div class="body" id="l5"></div>
  <div class="foot"><p class="hint" style="text-align:center">Toque na palavra quando a equipe acertar. Toque de novo para desmarcar.</p><button class="btn ghost" type="button" data-a="end5">Terminar agora</button></div>`);
@@ -412,6 +418,7 @@ ACT.tick5=v=>{if(!S||!S.pending||!S.pending.words||SCR!=='play')return;const p=S
 ACT.end5=()=>modal('<h3>Terminar a vez agora?</h3>',[['Não','alt',null],['Sim','bad',()=>{stopTimer();finish5()}]]);
 function finish5(){
  const p=S.pending;if(!p)return;const t=S.teams[S.cur],n=p.words.filter(x=>x.ok).length;
+ if(S.isl)return islAfter5(p,t,n);
  t.score+=n;t.hits+=n;t.miss+=5-n;S.turns++;nextDrawer(t);S.pending=null;
  S.log=S.log||[];p.words.forEach(x=>S.log.push({w:x.w,k:x.k,t:S.cur,ok:x.ok,how:p.how}));
  if(n)fanfare();
@@ -440,7 +447,7 @@ function sketch(){
 
 /* ========= fim de jogo ========= */
 function winScreen(){
- stopTimer();closeModal();const t=S.teams[S.winner];fanfare();setTimeout(fanfare,600);
+ stopTimer();closeModal();if(S.isl)return islWin();const t=S.teams[S.winner];fanfare();setTimeout(fanfare,600);
  const pieces=Array.from({length:36},(_,i)=>{const d=document.createElement('i');d.className='confetti';d.setAttribute('style',`--c:var(--t${i%6});left:${Math.random()*100}vw;animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()}s`);document.body.appendChild(d);setTimeout(()=>d.remove(),4800);return d});
  show('game',`<div class="body winner" style="justify-content:center;align-items:center;text-align:center;padding-top:var(--s6)">
   ${ico('trophy','trophy')}<p class="pass">Venceu a partida</p><h1 class="h1" style="font-size:min(10vw,44px)">${esc(t.name)}</h1>
@@ -466,6 +473,7 @@ function rules(back){
   ${sec('Objetivo','<p>Sua equipe adivinha palavras pelo desenho ou pela mímica. No Tabuleiro vence quem chegar ao fim e acertar o desafio final. Em Pontos e Cartinha 5, vence quem chegar primeiro à pontuação escolhida.</p>')}
   ${sec('A vez, no Tabuleiro','<ul><li>Quem desenha (ou faz mímica) pega a carta da categoria da casa e olha sozinho.</li><li>Toque em começar. Depois da contagem 3, 2, 1 o tempo corre e a equipe chuta em voz alta.</li><li>Acertou: o tabuleiro abre em tela cheia, na horizontal. Vire o celular de lado, jogue o dado e o peão pula casa a casa. Depois a equipe continua jogando, com outra pessoa.</li><li>Errou ou o tempo acabou: a vez passa. A próxima equipe joga a categoria da casa onde está.</li><li>Com os jogadores cadastrados, o app faz o rodízio de quem desenha.</li></ul>')}
   ${sec('O mapa','<p>O caminho corre da esquerda para a direita, da Largada até a Chegada, passando por Praia, Floresta, Montanha e Céu. A cor de cada casa é a categoria da palavra. Na tela de jogo há uma trilha com a posição de cada equipe e o botão Ver tabuleiro ampliado. No mapa, arraste para ver o que vem pela frente, toque em Ver tudo para enxergar o caminho inteiro e no botão de mira para voltar à sua equipe. Se o celular ficar de ponta-cabeça, toque em Inverter.</p>')}
+  ${sec('Modo Ilha','<p>Uma ilha com um vulcão no meio e um anel de casas em volta. Cada rodada tem duas fases.</p><ul><li><b>Mapa:</b> cada equipe, na sua vez, rola o dado e o peão anda. Quem chega à Largada ganha 2 moedas.</li><li><b>Minigame:</b> depois que todos andaram, cada equipe joga uma Cartinha de 5 palavras. Cada acerto vale 2 moedas e quem fizer mais acertos ganha +5.</li><li><b>Troféu:</b> custa 20 moedas. Para comprar, o peão passa ou para na casa do troféu com moedas suficientes. Depois de comprado, o troféu muda de lugar.</li><li><b>Fim:</b> depois da última rodada vence quem tem mais troféus. As moedas desempatam.</li></ul><p><b>Casas:</b> moedas (+3), perda (−3), surpresa (?), praga, lojinha, roubo (até 5 moedas de um rival), lava (−2, ou −5 no evento do vulcão) e caminho (sem efeito).</p><p><b>Itens:</b> dado duplo, ampulheta (+15 s no próximo desafio), praga (um rival faz o desafio com uma regra extra) e escudo (anula a próxima casa ruim).</p><p class=\"hint\">As casas especiais só valem onde o peão para. Quem anda por causa da Surpresa não ativa outra casa. A lojinha só abre quando o peão para nela.</p>')}
   ${sec('Casas especiais','<ul><li><b>Estrela:</b> todos jogam a mesma palavra. Quem acertar primeiro anda.</li><li><b>Bônus:</b> avança mais 3 casas.</li><li><b>Recuo:</b> volta 3 casas.</li><li><b>Troca:</b> troca de lugar com outra equipe, sorteada. Quem já está na Chegada não entra no sorteio.</li></ul><p class=\"hint\">As casas de bônus, recuo e troca só valem uma vez por jogada: quem anda por causa delas não ativa outra casa especial. Dá para desligar em Mais opções.</p>')}
   ${sec('Cartinha 5','<p>A equipe da vez recebe 5 palavras de categorias variadas e tenta acertar o máximo no tempo, em qualquer ordem. Cada palavra vale 1 ponto. Acertando as 5, a vez termina na hora.</p>')}
   ${sec('Todos jogam','<p>Na abertura do Tabuleiro e nas casas com estrela, uma pessoa de cada equipe joga a mesma palavra ao mesmo tempo. Quem acertar primeiro joga o dado e assume a vez.</p>')}
@@ -506,6 +514,7 @@ function onBack(){
  if(SCR==='rules2'){window._rback&&window._rback();return true}
  if(SCR==='setup'){save();home();return true}
  if(SCR==='rules'||SCR==='bank'){home();return true}
+ if(SCR==='island'){ACT.menu();return true}
  if(SCR==='secret'||SCR==='game'){if(S&&S.winner!=null){S=null;save();home()}else ACT.menu();return true}
  if(SCR==='home'){try{if(window.Android&&Android.exit)Android.exit()}catch(e){}return true}
  home();return true}

@@ -13,7 +13,8 @@ Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica
 |---|---|
 | Equipes | De 2 a 6, com cor e nome, e rodízio de quem desenha se os jogadores forem cadastrados |
 | Como jogar | Desenho, mímica ou sorteio entre os dois a cada rodada |
-| Modos | Tabuleiro em mapa, Pontos e Cartinha de 5 palavras |
+| Modos | Tabuleiro em mapa, Ilha (2,5D), Pontos e Cartinha de 5 palavras |
+| Ilha (2,5D) | Uma ilha com vulcão e um anel de casas, vista por uma câmera em perspectiva que orbita o peão. Cada rodada tem duas fases: todos andam no mapa (dado, casas especiais, moedas, lojinha, troféu de 20 moedas) e depois cada equipe joga uma Cartinha de 5 palavras; cada acerto vira 2 moedas e quem acerta mais ganha +5. Itens: dado duplo, ampulheta, praga e escudo. Evento do vulcão (lava mais cara). Vence quem tem mais troféus |
 | Tabuleiro | Mapa horizontal em tela cheia: caminho sinuoso da Largada à Chegada em 4 regiões (Praia, Floresta, Montanha e Céu), peões que pulam casa a casa com contagem de passos, câmera que segue quem anda, "Ver tudo" para enxergar o caminho inteiro e casas especiais: estrela (todos jogam), bônus (+3), recuo (-3) e troca de lugar. Na tela de jogo, que fica na vertical, um preview do mapa (centrado na equipe da vez) e uma trilha com as regiões mostram onde cada equipe está; tocar no preview abre o tabuleiro ampliado |
 | Desenho na tela | Cores, espessura, borracha e desfazer; o desenho aparece junto da resposta no fim da rodada |
 | Palavras | 6 categorias para adultos, 4 para crianças, sem repetir até acabarem, mais palavras próprias |
@@ -24,7 +25,7 @@ Funciona 100% offline, sem conta, sem anúncios e sem coleta de dados. Tudo fica
 
 ```
 src/             O jogo (HTML, CSS, JS, palavras e fontes). É aqui que se edita.
-                 app.js = telas e regras, map.js = tabuleiro em mapa horizontal, data.js = palavras
+                 app.js = telas e regras, map.js = tabuleiro em mapa horizontal, island.js = modo Ilha (2,5D), data.js = palavras
 android/base/    Manifesto, classes.dex e resources.arsc do casco Android (WebView)
 android/icons/   Ícones do app (gerados por tools/mkicons.py)
 tools/           Scripts de build, assinatura e ícones
@@ -64,6 +65,10 @@ Para lançar uma versão nova, edite `version.json` (o nome precisa ter 5 caract
 **Sobre a chave:** o Android só aceita uma atualização se o APK novo for assinado com a mesma chave do instalado. Se você perder `keystore/imagemeacao.p12`, terá de pedir que as pessoas desinstalem o app antes de instalar uma versão nova. A pasta `keystore/` e os arquivos `*.p12` estão no `.gitignore`. Não os publique.
 
 Para regenerar os ícones: `python tools/mkicons.py caminho/para/Boldonse-Regular.ttf` (precisa do Pillow e do arquivo TTF da fonte, que não vai no repositório).
+
+## Modo Ilha em 2,5D
+
+O mapa da Ilha é um único canvas 2D. Não usa WebGL nem biblioteca 3D: o app calcula a projeção em perspectiva (câmera inclinada, com distância e giro) e desenha tudo em ordem de profundidade (árvores, casas, peões, vulcão). Isso mantém o APK leve e o visual de papel e tinta do resto do jogo. O desenho se adapta ao aparelho: se um quadro demorar muito, a resolução do canvas cai sozinha. Quem prefere menos movimento (configuração de acessibilidade do sistema) vê a câmera sem deslizes e os pulos sem salto.
 
 ## Tabuleiro na horizontal
 

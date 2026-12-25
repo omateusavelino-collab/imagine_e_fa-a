@@ -260,6 +260,3 @@ ACT.roll=()=>{
 ACT.skipAnim=()=>{anim++;window._rolling=false;let info=window._info;
  if(!info){const n=1+rnd(6),r=planMove(window._dice.w,n);S.roll=null;save();window._info=info=r.info;const d=$('#die');if(d)[...d.children].forEach((e,i)=>e.classList.toggle('on',PIPS[n].includes(i)))}
  finishRoll(info)};
-
-/* ---- início: roda depois que app.js e map.js carregaram ---- */
-home();

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.0
+- Novo modo Ilha, em 2,5D: uma ilha com vulcão e um anel de casas, vista de cima por uma câmera em perspectiva que acompanha e orbita o peão. Mapa em canvas, sem 3D de verdade, no mesmo visual de papel e tinta.
+- Cada rodada tem duas fases. No mapa, cada equipe rola o dado (um ou dois), o peão pula casa a casa com a contagem de passos e a casa onde para entra em ação. Depois, cada equipe joga uma Cartinha de 5 palavras: cada acerto vale 2 moedas e quem fizer mais acertos ganha +5.
+- Casas: moedas (+3), perda (−3), surpresa (?), praga, lojinha, roubo, lava e caminho. A Largada dá 2 moedas.
+- Moedas, lojinha e quatro itens: dado duplo, ampulheta (+15 s no desafio), praga (regra extra para um rival no desafio) e escudo (anula a próxima casa ruim).
+- Troféu de 20 moedas: o peão compra ao passar ou parar na casa dele, e o troféu muda de lugar. Vence quem tem mais troféus; as moedas desempatam.
+- Evento do vulcão em uma rodada: a lava custa 5 moedas.
+- Ver o mapa: visão geral da ilha, que gira ao arrastar.
+- Partida da Ilha salva a cada passo: dá para fechar o app e continuar de onde parou.
+- O Tabuleiro, Pontos e Cartinha 5 continuam como estavam.
+
 ## 2.2.1
 - A tela de jogo na vertical voltou a mostrar o tabuleiro: um preview do próprio mapa, centrado na equipe da vez, no lugar onde ele ficava antes. Toque no preview (ou em Ampliar) para abrir o tabuleiro em tela cheia, na horizontal.
 - A trilha com as regiões e a posição de cada equipe ficou embaixo do preview. Em telas baixas ela é escondida para dar espaço ao mapa.
